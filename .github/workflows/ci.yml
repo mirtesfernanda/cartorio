@@ -13,5 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Testes (SHA-256, CPF/SSN, centavos, regras e rotas HTTP)
+      - name: Testes (SHA-256, jurisdições A/B, penalidade, concorrência e rotas HTTP)
         run: node --test

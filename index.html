@@ -95,7 +95,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .hero.compact .hero-in{grid-template-columns:1fr}
 .hero.compact .wm{font-size:clamp(28px,5vw,44px);margin-bottom:8px}
 .hero.compact .tag{font-size:16px}
-.hero.compact :is(.badge-row,.facts,.cta,.sb,.stats,.ledger){display:none}
+.hero.compact :is(.badge-row,.facts,.cta,.sb,.stats,.ledger,.say){display:none}
 .hero.compact .chs{margin-top:16px}.hero.compact .chs:empty{display:none}
 .hero.compact::after{width:380px;right:-60px;top:-60%}
 
@@ -116,7 +116,8 @@ main{padding-top:clamp(28px,5vw,52px);padding-bottom:clamp(24px,4vw,40px);displa
 .lh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .job{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;align-items:start}
 .job:hover{border-color:var(--ac)}
-.av{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}.av.BR{background:#0e7c5a}.av.US{background:#1f47b8}
+.av{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}.av.A{background:#0e7c5a}.av.B{background:#1f47b8}
+.job.rv{opacity:.7}.job.rv h3{text-decoration:line-through}
 .jt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:2px}.jt h3{margin:0}
 .pr{display:flex;align-items:center;gap:12px;margin:12px 0 2px;font-size:13px}.pr .bar2{width:110px;flex:none}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tags:empty{display:none}
@@ -230,11 +231,57 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media(pointer:coarse){button,input,select{min-height:44px}.fl,.acts button{min-height:40px}}
 
+/* ===== Lina, mascote da Glina ===== */
+.lina{display:block;width:auto;max-width:100%;flex:none;object-fit:contain}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.say{display:flex;gap:14px;align-items:flex-end}
+.say .lina{height:clamp(112px,15vw,164px)}
+.say.sm{align-items:center}.say.sm .lina{height:78px}.say.vh{margin:4px 0 10px}.say.vh h4{margin:0}
+.bub{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:13.5px;max-width:480px;margin-bottom:14px}
+.bub::before{content:"";position:absolute;left:-7px;bottom:18px;width:12px;height:12px;background:inherit;border:inherit;border-width:0 0 1px 1px;transform:rotate(45deg)}
+.bub b{display:block;margin-bottom:2px}
+.hero .say{margin-top:22px}
+.hero .bub{background:rgba(5,14,40,.72);border-color:rgba(150,190,255,.4);color:#e6edfd}
+.rs{display:flex;gap:16px;align-items:center}.rs .lina{height:96px}.rs>div{min-width:0}
+.rs ul{margin:6px 0}
+.ctl .rs{margin-bottom:6px}.ctl .rs .lina{height:104px}
+.au .rs{align-items:flex-start}.au .rs .lina{height:120px}
+.jur-s>.say{margin-bottom:6px}
+
+/* ===== Parecer, controles e comparativo ===== */
+.par-g{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:14px}
+.par-g>.dk{border-radius:14px;padding:16px 18px}
+.axes{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;font-size:13px}
+.axes li{padding:9px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.it{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:13px}
+.it li{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:10px;border:1px solid var(--ba)}
+.it li::before{content:"✗";color:var(--ba);font-weight:700}
+.it li.ok{border-color:var(--line)}.it li.ok::before{content:"✓";color:var(--ok)}
+.it li span{margin-left:auto;color:var(--mut);text-align:right}
+.ctl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.ctl-g>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ctl-g input{width:100%;margin:6px 0}.ctl-g h4{margin-bottom:2px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.vc{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--soft)}
+.vc.best{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.vc.pick{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.vc h4{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.vc dl{margin:0;display:grid;gap:6px;font-size:13px}
+.vc dl div{display:flex;justify-content:space-between;gap:12px}.vc dt{color:var(--mut)}.vc dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.vc .net{font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vc code{display:block;margin-top:10px;font:11.5px var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:16px}
+.rt{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.rt th,.rt td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.rt thead th{background:var(--nv);color:#fff;font-weight:700}
+.rt tbody th{color:var(--mut);font-weight:600;width:28%;background:var(--soft)}
+.rt tr:last-child>*{border-bottom:0}
+
 /* ===== Responsivo ===== */
 @media(max-width:980px){
  .hero-in{grid-template-columns:1fr}.ledger{display:none}
  .hero::after{right:-30%;opacity:.55}
- .hl,.split,.faq{grid-template-columns:1fr}
+ .hl,.split,.faq,.par-g{grid-template-columns:1fr}
  .how ol{grid-template-columns:repeat(2,1fr)}.how li:last-child{grid-column:1/-1}
  .ft-in{grid-template-columns:1fr 1fr}.ft-in>:first-child{grid-column:1/-1}
 }
@@ -245,7 +292,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(3,6,16,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #14203a;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
  nav button{flex-direction:column;gap:3px;font-size:11.5px;padding:8px 2px;border-radius:12px;justify-content:center;white-space:normal;text-align:center;min-width:0;line-height:1.2}
  #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
- .jur,.cmp,.kp{grid-template-columns:1fr}.st{grid-template-columns:1fr 1fr}
+ .jur,.cmp,.kp,.vs{grid-template-columns:1fr}.st{grid-template-columns:1fr 1fr}
+ .rs{flex-direction:column;align-items:flex-start}.say .bub{max-width:none}
  .job{grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px}.av{width:44px;height:44px}
  .job .acts{grid-column:1/-1;justify-content:stretch}.job .acts button{flex:1}
  .pr{flex-wrap:wrap;gap:6px}.pr .bar2{width:100%}
@@ -274,7 +322,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}
  <p class="badge-row"><span class="badge"><i class="dot ok"></i>Demo aberta, sem login</span><span class="badge-m">Hacklab Glina · desafio D-6</span></p>
  <h1 class="wm">Cartório <span>Digital</span></h1>
  <p class="tag" id="tag"></p>
- <ul class="facts"><li>2 jurisdições</li><li>Trilha SHA-256</li><li>Recibo assinado</li><li>Dados fictícios</li></ul>
+ <ul class="facts"><li>2 jurisdições fictícias</li><li>Trilha SHA-256</li><li>Recibo assinado</li><li>Dados fictícios</li></ul>
+ <div class="say"><img class="lina" src="assets/lina/lina-ola.png" alt="Lina, mascote da Glina, acenando" width="420" height="845" decoding="async"><div class="bub"><b>Oi, eu sou a Lina!</b>Vou guiar você: indicar beneficiários, comprovar vínculo e escolher a saída. Tudo fictício e sem login.</div></div>
  <div class="cta"><button class="big" onclick="T('ev')">Iniciar evento sucessório</button><button class="big ol" onclick="T('aud')">Ver trilha de auditoria</button><button class="big ol" onclick="demo()">Rodar roteiro de demonstração</button></div>
  <div class="sb"><input id="q" type="search" aria-label="Buscar beneficiário" placeholder="Buscar por nome, parentesco ou país" oninput="U.q=this.value;U.tab='fam';R()"></div>
  <div class="stats" id="stats"></div>
@@ -285,7 +334,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}
 
 <footer class="ft"><div class="w ft-in">
  <div><a class="brand" href="#" onclick="T('fam');return false"><span class="mk" aria-hidden="true">CD</span><span>Cartório Digital</span></a>
-  <p>Hacklab Glina, desafio D-6. Regras jurídicas e tributárias fictícias e simplificadas; não constituem aconselhamento jurídico.</p><p>1 cota = US$ 10,00 · US$ 1 = R$ 5,40</p></div>
+  <p>Hacklab Glina, desafio D-6. Jurisdições A e B, regras e penalidades fictícias e simplificadas; não constituem aconselhamento jurídico.</p><p>1 cota = GL$ 10,00 (moeda fictícia) · Mascote: Lina, kit Hacklab Glina 2026</p></div>
  <div class="ft-l"><b>Navegar</b><button onclick="T('fam')">Beneficiários</button><button onclick="T('ev')">Evento sucessório</button><button onclick="T('por')">Portal do beneficiário</button><button onclick="T('aud')">Auditoria</button></div>
  <div><button class="sec" onclick="reset()">Restaurar demo</button></div>
 </div></footer>
@@ -293,90 +342,140 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}
 <script src="core.js"></script>
 <script>window.API_BASE=window.API_BASE||"";</script>
 <script>
-const {J,parecer,comp}=Core;
-const OPERADOR='0xB9c084Fd97B1d39B38daA92aC16c41a5D2d7B715',$=s=>document.querySelector(s),K='cartorio-d6-v2';
+const {J,parecer,comp,compara,ativos,I18N,ESTADOS}=Core;
+const OPERADOR='0xB9c084Fd97B1d39B38daA92aC16c41a5D2d7B715',$=s=>document.querySelector(s),K='cartorio-d6-v3';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const usd=c=>Core.fmt(c,'USD'),brl=c=>Core.fmt(Core.fx(c),'BRL');
-let S,U={pb:null,pf:'all',sf:'all',q:'',tab:'fam',fam:'almeida',edit:null,hist:null,msg:''};
+const gl=(c,l)=>Core.fmt(c,l);
+let S,U={pb:null,sf:'all',q:'',tab:'fam',fam:'almeida',edit:null,hist:null,rev:null,msg:''};
 const F=()=>S.fams.find(f=>f.id===U.fam),save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function T(t){U.tab=t;U.msg='';R();window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}
-function selF(id){U.fam=id;U.edit=U.hist=null;R()}
-function openP(k,v){U[k]=v;U[k=='edit'?'hist':'edit']=null;R();const p=$('[data-panel]');if(p){p.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});const i=p.querySelector('input');if(i)i.focus({preventScroll:true})}}
+function selF(id){U.fam=id;U.edit=U.hist=U.rev=null;R()}
+function openP(k,v){['edit','hist','rev'].forEach(y=>U[y]=y==k?v:null);R();const p=$('[data-panel]');if(p){p.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});const i=p.querySelector('input,select');if(i)i.focus({preventScroll:true})}}
 let tt;function toast(m,sticky){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);if(!sticky)tt=setTimeout(()=>t.classList.remove('on'),5500)}
 const untoast=()=>{clearTimeout(tt);$('#toast').classList.remove('on')};
 
-const ini=n=>n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(),SC={verificado:'ok',revisão:'wa',pendente:'ne',rejeitado:'ba'};
-const bd=(t,c)=>`<span class="bd ${c||'ne'}">${t}</span>`,stTag=x=>bd(x.st=='revisão'?'revisão humana':x.st,SC[x.st]),av=x=>`<span class="av ${x.pais}" aria-hidden="true">${esc(ini(x.nome))}</span>`;
+/* Lina, mascote da Glina (kit Hacklab Glina 2026): poses otimizadas em assets/lina/ */
+const LD={ola:[420,845],explicando:[420,648],comparando:[420,692],alerta:[420,771],comemorando:[420,731]},
+ LA={ola:'Lina, mascote da Glina, acenando',explicando:'Lina, mascote da Glina, explicando',comparando:'Lina, mascote da Glina, comparando duas opções',alerta:'Lina, mascote da Glina, em sinal de alerta',comemorando:'Lina, mascote da Glina, comemorando'};
+const lina=n=>`<img class="lina" src="assets/lina/lina-${n}.png" alt="${LA[n]}" width="${LD[n][0]}" height="${LD[n][1]}" decoding="async">`;
+
+const ini=n=>n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(),SC={verificado:'ok',revisão:'wa',pendente:'ne',rejeitado:'ba',revogado:'ba'};
+const bd=(t,c)=>`<span class="bd ${c||'ne'}">${t}</span>`,stTag=x=>bd(x.st=='revisão'?'revisão humana':x.st,SC[x.st]),av=(x,k)=>`<span class="av ${k}" aria-hidden="true">${esc(ini(x.nome))}</span>`;
 const opt=(k,v,l)=>`<button class="fl ${U[k]==v?'on':''}" aria-pressed="${U[k]==v}" onclick="U.${k}='${v}';R()">${l}</button>`;
-const vis=f=>f.bens.filter(x=>(U.pf=='all'||x.pais==U.pf)&&(U.sf=='all'||x.st==U.sf)&&(!U.q||(x.nome+' '+x.rel+' '+J[x.pais].nome).toLowerCase().includes(U.q.toLowerCase())));
-const chips=()=>S.fams.map(x=>`<button class="ch ${x.id==U.fam?'on':''}" aria-pressed="${x.id==U.fam}" onclick="selF('${x.id}')">${x.nome}<small>${J[x.pais].nome}</small></button>`).join('');
+const vis=f=>f.bens.filter(x=>(U.sf=='all'||x.st==U.sf)&&(!U.q||(x.nome+' '+x.rel).toLowerCase().includes(U.q.toLowerCase())));
+const chips=()=>S.fams.map(x=>`<button class="ch ${x.id==U.fam?'on':''}" aria-pressed="${x.id==U.fam}" onclick="selF('${x.id}')">${x.nome}<small>${J[x.jur].nome}</small></button>`).join('');
 const p2=n=>String(n).padStart(2,'0');
-const stats=()=>{const b=S.fams.flatMap(f=>f.bens);return [[b.length,'beneficiários'],[b.filter(x=>x.st=='verificado').length,'verificados'],[S.fams.filter(f=>f.ev).length,'eventos abertos'],[S.log.length,'registros']].map(([n,l])=>`<div><b>${p2(n)}</b><small>${l}</small></div>`).join('')};
+const stats=()=>{const b=S.fams.flatMap(f=>ativos(f));return [[b.length,'beneficiários'],[b.filter(x=>x.st=='verificado').length,'verificados'],[S.fams.filter(f=>f.ev).length,'eventos abertos'],[S.log.length,'registros']].map(([n,l])=>`<div><b>${p2(n)}</b><small>${l}</small></div>`).join('')};
 const ledger=()=>{const c=Core.verifyChain(S.log),L=S.log.slice(-4).reverse();return `<div class="lg-h"><b>Livro de registros</b><span class="${c.ok?'ok':'bad'}"><i class="dot"></i>${c.ok?'Cadeia íntegra':'Quebrada no #'+c.broken}</span></div>${L.map(e=>`<div class="lg-r"><span class="n">#${e.i}</span><span class="a">${esc(e.action)}</span><code>${e.hash.slice(0,12)}</code></div>`).join('')}<p class="lg-f">${c.count} registros encadeados por SHA-256</p>`};
-const TAGS={fam:'A sucessão chega a quem tem direito, em qualquer país.<b>Do cadastro ao recibo assinado.</b>',ev:'Evento sucessório.<b>Parecer por país, documentos e saída.</b>',por:'Portal do beneficiário.<b>Aviso no idioma da jurisdição e escolha da saída.</b>',aud:'Trilha de auditoria.<b>Cada registro guarda o hash do anterior.</b>'};
+const TAGS={fam:'A sucessão chega a quem tem direito, em qualquer jurisdição.<b>Da indicação ao recibo assinado.</b>',ev:'Evento sucessório.<b>Parecer justificado, confirmações e execução.</b>',por:'Portal do beneficiário.<b>Jornada de quem recebe a notícia, comprova vínculo e escolhe.</b>',aud:'Trilha de auditoria.<b>Cada registro guarda o hash do anterior.</b>'};
 
-const how=()=>`<section class="how"><h2>Cinco passos, uma saída com recibo.</h2><ol><li><b>Cadastrar</b>As partes dos beneficiários somam 100%.</li><li><b>Verificar</b>Checagem automática; exceções vão para revisão humana.</li><li><b>Comunicar</b>Data do óbito e quem comunica abrem o evento.</li><li><b>Parecer</b>O motor une os documentos e aplica a maior alíquota.</li><li><b>Saída</b>Portabilidade ou resgate, com recibo assinado.</li></ol></section>`;
-const jur=()=>`<section class="jur-s"><h2>Regras por jurisdição</h2><p class="m">Fictícias e simplificadas. Quando titular e beneficiário estão em países diferentes, valem as duas.</p><div class="jur">${Object.keys(J).map((k,i)=>`<article class="jc ${i?'dk':''}"><h3>${J[k].nome}</h3><p class="rate"><b>${Core.pct(J[k].bps)}</b><span>alíquota fictícia</span></p><p>${J[k].regra}</p><ul class="ck">${J[k].docs.map(d=>`<li>${d}</li>`).join('')}</ul></article>`).join('')}</div><p class="note">Multi-jurisdição: união dos documentos exigidos e maior alíquota, mais 2 p.p. de conformidade cambial, sem bitributação.</p></section>`;
-const FAQ=[['Os dados são reais?','Não. Fundo, famílias, regras jurídicas e tributárias são fictícios e simplificados, e não constituem aconselhamento jurídico.'],['E quando titular e beneficiário vivem em países diferentes?','O motor une os documentos exigidos pelos dois países, aplica a maior alíquota e soma 2 p.p. de conformidade cambial, sem bitributação.'],['O que acontece se o servidor cair?','A interface avisa com o selo "Modo local" e continua com o mesmo motor de regras no navegador, sem perder o estado.'],['Como confiro um recibo?','Conclua uma saída com o servidor conectado, baixe o recibo e cole o JSON na aba Auditoria. Alterar qualquer valor invalida a assinatura.'],['Como volto ao início da demo?','Use o botão "Restaurar demo" no rodapé. Ele recria as duas famílias e a trilha.']];
+const how=()=>`<section class="how"><h2>Cinco passos, uma execução com recibo.</h2><ol><li><b>Indicar</b>As partes dos beneficiários ativos somam 100%; revogar gera nova versão.</li><li><b>Verificar</b>Checagem automática; exceções vão para revisão humana.</li><li><b>Comunicar</b>O solicitante abre o evento e o cadastro é bloqueado.</li><li><b>Conferir</b>Documentos, 2 confirmações distintas, prazo e, na B, analista.</li><li><b>Executar</b>Operador independente aplica portabilidade ou resgate.</li></ol></section>`;
+const jur=()=>{const ks=Object.keys(J),row=(t,f)=>`<tr><th scope="row">${t}</th>${ks.map(k=>`<td>${f(J[k],k)}</td>`).join('')}</tr>`;
+ return `<section class="jur-s"><div class="say">${lina('explicando')}<div class="bub"><b>Duas regras, uma decisão explicável.</b>As jurisdições A e B são hipóteses do laboratório. Nenhuma delas representa um país real.</div></div>
+<h2>Regras A vs. B</h2><p class="m">A família Almeida segue a A; a família Whitfield segue a B. Cada pendência do parecer cita o item da regra que impede avançar.</p>
+<div class="jur">${ks.map((k,i)=>`<article class="jc ${i?'dk':''}"><h3>${J[k].nome}</h3><p class="rate"><b>${Core.pct(J[k].pen.resgate.bps)}</b><span>penalidade de resgate (+ ${gl(J[k].pen.resgate.fixo)})</span></p><p>${J[k].regra}</p><ul class="ck">${J[k].docs.map(d=>`<li>${d}</li>`).join('')}</ul></article>`).join('')}</div>
+<div class="tw"><table class="rt"><caption class="sr">Comparação das regras fictícias A e B</caption><thead><tr><th scope="col">Item</th>${ks.map(k=>`<th scope="col">${J[k].nome}</th>`).join('')}</tr></thead><tbody>
+${row('Versão da regra',j=>j.v)}${row('1 · Documentos exigidos',j=>j.docs.length+' textos fictícios')}${row('2 · Confirmações independentes',j=>j.conf+' pessoas distintas')}${row('3 · Prazo de contestação',j=>j.prazo+' dias simulados')}${row('4 · Analista humano',j=>j.analista?'Obrigatório':'Não exigido')}${row('Destino',j=>j.destino.portabilidade+'<br>'+j.destino.resgate)}${row('Taxa de portabilidade',j=>Core.pct(j.pen.portabilidade.bps)+' × bruto + '+gl(j.pen.portabilidade.fixo))}${row('Penalidade de resgate',j=>Core.pct(j.pen.resgate.bps)+' × bruto + '+gl(j.pen.resgate.fixo))}</tbody></table></div>
+<p class="note">Custo = mín(bruto, arred(bruto × bps/10000) + fixo), arredondado uma única vez (meio para cima). Valores em moeda fictícia GL$.</p></section>`};
+const FAQ=[['Os dados são reais?','Não. Fundo, famílias, jurisdições A e B, regras e penalidades são fictícios e simplificados, e não constituem aconselhamento jurídico.'],['Uma assinatura ou registro digital resolve a sucessão?','Não. Autenticidade do documento, validade da regra e autorização da operação são coisas diferentes. O parecer mostra as três separadas.'],['Por que o caso B fica pendente com duas confirmações?','Porque o item 4 da regra fictícia B exige revisão de analista humano. Sem ela, o parecer aponta o item e bloqueia a execução.'],['E se houver contestação ou revogação ao mesmo tempo?','Cada pedido é aplicado em série e de forma atômica: a decisão é uma só e a execução acontece no máximo uma vez.'],['O que acontece se o servidor cair?','A interface avisa com o selo "Modo local" e continua com o mesmo motor de regras no navegador, sem perder o estado.'],['Como volto ao início da demo?','Use o botão "Restaurar demo" no rodapé. Ele recria as duas famílias e a trilha.']];
 const faq=()=>`<section class="faq"><div><h2>Dúvidas frequentes</h2><p class="m">Antes de testar o fluxo.</p></div><div>${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
-const banner=()=>`<section class="cta-b"><div><h2>Teste o fluxo completo em poucos minutos.</h2><p>Na família Almeida: verifique os dois beneficiários, comunique o óbito, marque os documentos e baixe o recibo.</p></div><div class="cta"><button class="big wh" onclick="T('ev')">Iniciar evento sucessório</button><button class="big ol" onclick="T('aud')">Ver auditoria</button><button class="big ol" onclick="demo()">Rodar roteiro de demonstração</button></div></section>`;
+const banner=()=>`<section class="cta-b"><div><h2>Teste o fluxo completo em poucos minutos.</h2><p>Use o roteiro de demonstração ou comece pela família Almeida: verifique, comunique o evento, reúna 2 confirmações, encerre o prazo e execute.</p></div><div class="cta"><button class="big wh" onclick="T('ev')">Iniciar evento sucessório</button><button class="big ol" onclick="T('aud')">Ver auditoria</button><button class="big ol" onclick="demo()">Rodar roteiro de demonstração</button></div></section>`;
 
-const card=f=>x=>{const g=Core.gross(f,x);return `<article class="job">${av(x)}<div><div class="jt"><h3>${esc(x.nome)}</h3>${stTag(x)}</div><p class="m">${esc(x.rel)} · ${J[x.pais].nome} · ${J[x.pais].docLbl} ${esc(x.doc)}</p><div class="pr"><div class="bar2" role="img" aria-label="${x.part}% das cotas"><i style="width:${Math.min(+x.part,100)}%"></i></div><span><b>${x.part}%</b> das cotas · ${usd(g)}</span></div><div class="tags">${x.pais!=f.pais?bd('Multi-jurisdição','in'):''}${bd('versão '+x.ver.length)}</div>${x.mot?`<p class="mot">${esc(x.mot)}</p>`:''}</div>
-<div class="acts"><button class="sec" ${f.ev?'disabled title="Cadastro bloqueado: há evento aberto"':''} onclick="openP('edit','${x.id}')">Alterar</button><button class="sec" onclick="openP('hist','${x.id}')">Histórico</button>${x.st=='pendente'||x.st=='rejeitado'?`<button onclick="verif('${x.id}')">Verificar</button>`:''}${x.st=='revisão'?`<button onclick="rev('${x.id}',1)">Aprovar</button><button class="sec" onclick="rev('${x.id}',0)">Rejeitar</button>`:''}</div></article>`};
-function vFam(){const f=F(),tot=f.bens.reduce((s,x)=>s+ +x.part,0),L=vis(f),vf=f.bens.filter(x=>x.st=='verificado').length;
-return `<section class="hl" aria-labelledby="hf"><div><p class="m">Titular · ${J[f.pais].nome}</p><h2 id="hf">${esc(f.nome)}</h2><p class="lead">${esc(f.titular)} registrou ${f.bens.length} beneficiários${f.bens.some(x=>x.pais!=f.pais)?', ao menos um em outro país':''}.</p>
+const card=f=>x=>{const g=Core.gross(f,x),rv=x.st=='revogado',blk=f.ev||rv;return `<article class="job ${rv?'rv':''}">${av(x,f.jur)}<div><div class="jt"><h3>${esc(x.nome)}</h3>${stTag(x)}</div><p class="m">${esc(x.rel)} · ${J[f.jur].docLbl} ${esc(x.doc)}</p><div class="pr"><div class="bar2" role="img" aria-label="${x.part}% das cotas"><i style="width:${Math.min(+x.part,100)}%"></i></div><span><b>${x.part}%</b> das cotas · ${gl(g)}</span></div><div class="tags">${!x.ciente&&!rv?bd('Não sabia da indicação','wa'):''}${bd('versão '+x.ver.length)}</div>${x.mot?`<p class="mot">${esc(x.mot)}</p>`:''}</div>
+<div class="acts"><button class="sec" ${blk?'disabled title="Cadastro bloqueado: evento aberto ou indicação revogada"':''} onclick="openP('edit','${x.id}')">Alterar</button><button class="sec" onclick="openP('hist','${x.id}')">Histórico</button><button class="sec" ${blk?'disabled title="Revogação bloqueada: evento aberto ou já revogada"':''} onclick="openP('rev','${x.id}')">Revogar Indicação</button>${x.st=='pendente'||x.st=='rejeitado'?`<button onclick="verif('${x.id}')">Verificar</button>`:''}${x.st=='revisão'?`<button onclick="rev('${x.id}',1)">Aprovar</button><button class="sec" onclick="rev('${x.id}',0)">Rejeitar</button>`:''}</div></article>`};
+function vFam(){const f=F(),A=ativos(f),tot=A.reduce((s,x)=>s+ +x.part,0),L=vis(f),vf=A.filter(x=>x.st=='verificado').length;
+return `<section class="hl" aria-labelledby="hf"><div><p class="m">Titular · ${J[f.jur].nome}</p><h2 id="hf">${esc(f.nome)}</h2><p class="lead">${esc(f.titular)} indicou ${A.length} beneficiários ativos${f.bens.some(x=>x.st=='revogado')?' e revogou uma indicação anterior (versionada)':''}.</p>
 <div class="dist"><div class="bar2" role="img" aria-label="${tot}% distribuídos"><i style="width:${Math.min(tot,100)}%" class="${tot==100?'okb':'bab'}"></i></div><small class="${tot==100?'ok':'bad'}">${tot}% distribuídos${tot==100?'. Fecha 100%.':'. Precisa fechar 100%.'}</small></div>${f.ev?'<p class="bad" style="margin-top:10px"><b>Evento aberto: cadastro bloqueado.</b></p>':''}</div>
-<div class="hl-grid"><div><b>${f.cotas.toLocaleString('pt-BR')}</b><span>cotas do titular</span></div><div><b>${usd(f.cotas*Core.COTA_C)}</b><span>${brl(f.cotas*Core.COTA_C)}</span></div><div><b>${J[f.pais].nome}</b><span>jurisdição do titular</span></div><div class="fill"><b>${vf}/${f.bens.length}</b><span>beneficiários verificados</span></div></div></section>
-<section><div class="tb" role="group" aria-label="Filtros"><div class="fg"><span>País</span>${opt('pf','all','Todos')}${opt('pf','BR','Brasil')}${opt('pf','US','Estados Unidos')}</div><div class="fg"><span>Verificação</span>${opt('sf','all','Todas')}${opt('sf','pendente','Pendente')}${opt('sf','revisão','Revisão humana')}${opt('sf','verificado','Verificado')}${opt('sf','rejeitado','Rejeitado')}</div></div>
+<div class="hl-grid"><div><b>${f.cotas.toLocaleString('pt-BR')}</b><span>cotas do titular</span></div><div><b>${gl(f.cotas*Core.COTA_C)}</b><span>moeda fictícia</span></div><div><b>${J[f.jur].nome}</b><span>regra ${J[f.jur].v}</span></div><div class="fill"><b>${vf}/${A.length}</b><span>beneficiários verificados</span></div></div></section>
+<section><div class="tb" role="group" aria-label="Filtros"><div class="fg"><span>Verificação</span>${opt('sf','all','Todas')}${opt('sf','pendente','Pendente')}${opt('sf','revisão','Revisão humana')}${opt('sf','verificado','Verificado')}${opt('sf','rejeitado','Rejeitado')}${opt('sf','revogado','Revogado')}</div></div>
 <div class="lh"><div><h2>Beneficiários</h2><p class="m"><b>${L.length}</b> de ${f.bens.length} · ${esc(f.nome)}</p></div>${f.ev?'':`<button onclick="openP('edit','new')">+ Novo beneficiário</button>`}</div>
-${U.edit?form():''}${U.hist?hist():''}${L.map(card(f)).join('')||'<div class="empty">Nenhum beneficiário com esses filtros. Limpe a busca ou altere os filtros.</div>'}</section>${how()}${jur()}${faq()}${banner()}`}
-function form(){const f=F(),n=U.edit=='new',x=n?{nome:'',rel:'',part:'',pais:'BR',doc:'',email:''}:f.bens.find(y=>y.id==U.edit);
+${U.edit?form():''}${U.hist?hist():''}${U.rev?revP():''}${L.map(card(f)).join('')||'<div class="empty">Nenhum beneficiário com esses filtros. Limpe a busca ou altere os filtros.</div>'}</section>${how()}${jur()}${faq()}${banner()}`}
+function form(){const f=F(),n=U.edit=='new',x=n?{nome:'',rel:'',part:'',doc:'',email:''}:f.bens.find(y=>y.id==U.edit);
 return `<div class="pn" data-panel><h3>${n?'Novo beneficiário':'Alterar beneficiário'}</h3><div class="g"><label>Nome completo<input id="fn" autocomplete="off" value="${esc(x.nome)}"></label><label>Parentesco<input id="fr" value="${esc(x.rel)}"></label><label>Parte (%)<input id="fp" type="number" inputmode="numeric" min="1" max="100" value="${esc(x.part)}"></label>
-<label>País de residência<select id="fc">${Object.keys(J).map(k=>`<option value="${k}" ${k==x.pais?'selected':''}>${J[k].nome}</option>`).join('')}</select></label><label>Documento (CPF ou SSN fictício)<input id="fd" autocomplete="off" value="${esc(x.doc)}"></label><label>E-mail<input id="fe" type="email" autocomplete="off" value="${esc(x.email)}"></label></div>
-<p class="m" style="margin-bottom:14px">Qualquer alteração gera nova versão no histórico e exige nova verificação.</p><div class="acts" style="justify-content:flex-start"><button onclick="saveB()">Salvar</button><button class="sec" onclick="U.edit=null;R()">Cancelar</button></div></div>`}
+<label>Documento (${J[f.jur].docLbl}, formato F${f.jur}-000000-0)<input id="fd" autocomplete="off" value="${esc(x.doc)}"></label><label>E-mail<input id="fe" type="email" autocomplete="off" value="${esc(x.email)}"></label></div>
+<p class="m" style="margin-bottom:14px">Qualquer alteração gera nova versão no histórico e exige nova verificação. Nome ou documento repetidos são recusados.</p><div class="acts" style="justify-content:flex-start"><button onclick="saveB()">Salvar</button><button class="sec" onclick="U.edit=null;R()">Cancelar</button></div></div>`}
 function hist(){const x=F().bens.find(y=>y.id==U.hist);return `<div class="pn" data-panel><h3>Histórico de ${esc(x.nome)}</h3><div class="tl">${x.ver.map(v=>`<div class="ev"><div class="top2"><b>Versão ${v.v}</b><span class="m">${v.at}</span></div>${esc(v.txt)}</div>`).reverse().join('')}</div><button class="sec" onclick="U.hist=null;R()">Fechar</button></div>`}
-function vEv(){const f=F();
-if(!f.ev){const hoje=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);return `<section class="split"><div class="dk"><h2>Comunicar evento sucessório</h2><p>Informe o falecimento de ${esc(f.titular)}. A partir daí o cadastro fica bloqueado e cada beneficiário segue por verificação, parecer e saída.</p><ol class="mini"><li>Verificar cada beneficiário</li><li>Emitir o parecer por país</li><li>Receber os documentos exigidos</li><li>Concluir com portabilidade ou resgate</li></ol></div>
-<div class="pn"><h3>Dados do óbito</h3>${comp(f)?'':'<p class="bad" role="alert">As partes dos beneficiários precisam somar 100% antes de comunicar.</p>'}<div class="g"><label>Data do óbito<input id="ed" type="date" max="${hoje}"></label><label>Quem comunica<input id="eb" placeholder="Nome e relação com o titular"></label></div><button class="big" onclick="comunicar()">Comunicar óbito</button></div></section>`}
-const ok1=f.bens.every(x=>x.st=='verificado'),ok2=f.bens.every(x=>parecer(f,x).docs.every(d=>f.ev.docs[x.id+'|'+d])),ok3=f.bens.every(x=>f.ev.exit[x.id]),cur=!ok1?1:!ok2?2:!ok3?3:-1;
-const sc=(i,ok)=>ok?'d':i==cur?'c':'';
-return `<ol class="st"><li class="d">Óbito comunicado em ${esc(f.ev.date)}</li><li class="${sc(1,ok1)}">Beneficiários verificados</li><li class="${sc(2,ok2)}">Documentos completos</li><li class="${sc(3,ok3)}">Saídas concluídas</li></ol>`+f.bens.map(x=>{const p=parecer(f,x),e=f.ev.exit[x.id],g=Core.gross(f,x),tx=Core.taxC(g,p.bps),rc=p.docs.filter(d=>f.ev.docs[x.id+'|'+d]).length;
-return `<article class="pn"><div class="ph">${av(x)}<div><h3>${esc(x.nome)}</h3><p class="m">${x.part}% das cotas · ${p.js.map(k=>J[k].nome).join(' + ')}</p></div>${p.multi?bd('Multi-jurisdição','in'):''}${stTag(x)}</div>
-<div class="cmp"><div><h4>Parecer justificado</h4><ul>${p.just.map(t=>`<li>${t}`).join('')}</ul><h4>Cálculo da alíquota</h4><ul>${p.calc.map(t=>`<li>${esc(t)}`).join('')}</ul></div><div class="dk"><h4>Documentos exigidos<small>${rc}/${p.docs.length} recebidos</small></h4><div class="dl">${p.docs.map((d,i)=>`<label><input type="checkbox" ${f.ev.docs[x.id+'|'+d]?'checked':''} ${e?'disabled':''} onchange="chk('${x.id}',${i},this.checked)">${d}</label>`).join('')}</div></div></div>
-<div class="kp"><div><small>Valor bruto</small><b>${usd(g)}</b><small>${brl(g)}</small></div><div><small>Retenção se resgatar (${Core.pct(p.bps)})</small><b>${usd(tx)}</b></div><div><small>Líquido no resgate</small><b>${usd(g-tx)}</b></div></div>
-${e?`<div class="res okr"><b class="ok">Saída concluída: ${e.t}</b> em ${e.at}.<br>Bruto ${usd(e.g)} · retenção ${usd(e.tx)} · líquido ${usd(e.n)} (${brl(e.n)}).${e.t=='portabilidade'?' Cotas transferidas para carteira aprovada do beneficiário (fictícia).':''}${MODE=='servidor'?`<div><button class="sec" onclick="recibo('${x.id}')">Baixar recibo assinado</button></div>`:''}</div>`:p.bloq.length?`<div class="res bq"><b class="bad">Bloqueado:</b> ${p.bloq.map(esc).join('; ')}.</div>`:`<div class="res ap"><b>Apto.</b> Escolha a saída. Portabilidade: sem retenção. Resgate: retenção de ${Core.pct(p.bps)}.<div class="acts"><button onclick="saida('${x.id}','portabilidade')">Portabilidade</button><button class="sec" onclick="saida('${x.id}','resgate')">Resgate</button></div></div>`}</article>`}).join('')}
-function vAud(){return `<section class="au"><h2>Verifique a integridade do livro</h2><p>Cada registro guarda o SHA-256 do anterior. Alterar uma linha quebra a cadeia e a verificação aponta o ponto exato.</p><p>Operador do livro (identificador informativo):<br><span class="hash">${OPERADOR}</span></p><div class="acts"><button onclick="chkLog()">Verificar integridade</button><button class="sec" onclick="tamper()">Simular adulteração</button></div><div id="msg" role="status" aria-live="polite">${U.msg?`<b class="${U.msg[0]=='✓'?'ok':'bad'}">${U.msg}</b>`:''}</div>
-${MODE=='servidor'?`<h4>Verificador de recibo assinado</h4><textarea id="rj" rows="4" class="hash" aria-label="JSON do recibo" placeholder="Cole o JSON do recibo baixado após uma saída"></textarea><button class="sec" onclick="vRec()">Verificar recibo</button>`:''}</section><div class="lh"><h2>Registros</h2><p class="m">${S.log.length} no livro, do mais recente ao mais antigo</p></div><div class="tl">${S.log.map(e=>`<div class="ev ${/ADULTERADO/.test(e.detail)?'x':''}"><div class="top2">${bd(esc(e.action),/ADULTERADO/.test(e.detail)?'ba':'in')}<b>#${e.i}</b><span class="m">${e.at}</span></div>${esc(e.detail)}<details><summary class="m">hash ${e.hash.slice(0,16)}…</summary><span class="hash">${e.hash}<br>anterior ${e.prev}</span></details></div>`).reverse().join('')}</div>`}
+function revP(){const f=F(),x=f.bens.find(y=>y.id==U.rev),o=ativos(f).filter(y=>y.id!=x.id);return `<div class="pn" data-panel><h3>Revogar indicação de ${esc(x.nome)}</h3><p class="m">A indicação (${x.part}%) vira "revogada" em uma nova versão do histórico. A parte precisa ir para outro beneficiário ativo, que será verificado de novo. Só é possível antes de um evento sucessório.</p><div class="g"><label>Parte realocada para<select id="rd">${o.map(y=>`<option value="${y.id}">${esc(y.nome)} (${y.part}% → ${+y.part+ +x.part}%)</option>`).join('')}</select></label></div><div class="acts" style="justify-content:flex-start"><button ${o.length?'':'disabled'} onclick="revogar('${x.id}')">Confirmar revogação</button><button class="sec" onclick="U.rev=null;R()">Cancelar</button></div></div>`}
+
+/* Comparativo lado a lado: Portabilidade vs. Resgate com a conta da penalidade simulada */
+const vs=(f,x,lang,sel)=>{const en=lang=='en',L=en?I18N.B:I18N.A,cs=compara(f,x,en?'en':''),mx=Math.max(...cs.map(c=>c.net)),df=cs[0].net!=cs[1].net;
+return `<div class="say sm vh">${lina('comparando')}<div><h4>${en?'Portability vs. Redemption':'Portabilidade vs. Resgate'}</h4><small>${en?'Cost = min(gross, round(gross × bps/10000) + fixed). Fictional amounts.':'Custo = mín(bruto, arred(bruto × bps/10000) + fixo). Valores fictícios.'}</small></div></div>
+<div class="vs">${cs.map(c=>`<div class="vc ${c.net==mx&&df?'best':''} ${sel==c.t?'pick':''}"><h4>${L.ex[c.t]}${sel==c.t?bd(en?'Your choice':'Sua escolha','in'):c.net==mx&&df?bd(en?'Higher net':'Maior líquido','ok'):''}</h4><dl><div><dt>${L.val}</dt><dd>${gl(c.g,en?'en':'')}</dd></div><div><dt>${L.fee[c.t]}</dt><dd>${gl(c.fee,en?'en':'')}</dd></div><div><dt>${L.net}</dt><dd class="net">${gl(c.net,en?'en':'')}</dd></div><div><dt>${L.dest}</dt><dd>${esc(c.destino)}</dd></div></dl><code>${esc(c.formula)}<br>${esc(c.conta)}</code></div>`).join('')}</div>`};
+
+function ctrl(f){const E=f.ev,j=J[f.jur],st=E.st,fin=['negado','concluido'].includes(st),cn=E.conf.length,img=st=='contestado'||st=='negado'?'alerta':st=='concluido'?'comemorando':'explicando',lock=fin||st=='contestado';
+return `<section class="pn ctl"><div class="rs">${lina(img)}<div><div class="jt"><h3>Caso ${esc(f.nome)} · ${j.nome}</h3>${bd(ESTADOS[st],st=='apto'||st=='concluido'?'ok':st=='contestado'||st=='negado'?'ba':'in')}</div><p class="m">Regra ${j.v}. ${j.regra}</p><p class="m">Solicitante: ${esc(E.by)} (${E.byK}). Quem solicita, confirma, revisa e executa são pessoas diferentes.</p></div></div>
+<div class="ctl-g"><div><h4>Confirmações independentes: ${cn}/${j.conf}</h4><small>${E.conf.map((c,i)=>`Testemunha ${i+1}: ${c.k}`).join(' · ')||'nenhuma ainda'}</small><label>Quem confirma<input id="cn" autocomplete="off" placeholder="Nome da testemunha" ${lock?'disabled':''}></label><button ${lock?'disabled':''} onclick="confirmar()">Confirmar como testemunha</button></div>
+<div><h4>Prazo de contestação: ${E.dias}/${j.prazo} dias</h4><small>Relógio simulado de teste.</small><div class="acts" style="justify-content:flex-start;margin:10px 0"><button class="sec" ${fin?'disabled':''} onclick="avancar(1)">+1 dia</button><button class="sec" ${fin?'disabled':''} onclick="avancar(30)">Encerrar prazo</button></div>
+${E.cont?`<p class="mot">Contestação aberta (${E.cont.k}): ${esc(E.cont.motivo)}</p><div class="acts" style="justify-content:flex-start"><button onclick="decidir(1)">Improcedente</button><button class="sec" onclick="decidir(0)">Procedente</button></div>`:`<input id="ctn" autocomplete="off" aria-label="Quem contesta" placeholder="Quem contesta" ${fin||E.dias>=j.prazo?'disabled':''}><input id="ctm" autocomplete="off" aria-label="Motivo da contestação" placeholder="Motivo" ${fin||E.dias>=j.prazo?'disabled':''}><button class="sec" ${fin||E.dias>=j.prazo?'disabled':''} onclick="contestar()">Abrir contestação</button>`}</div>
+${j.analista?`<div><h4>Revisão de analista humano</h4><small>${E.anal?`${E.anal.ok?'aprovada':'reprovada'} por ${E.anal.k}`:'pendente (item 4 da Regra B)'}</small><div class="acts" style="justify-content:flex-start;margin-top:10px"><button ${lock?'disabled':''} onclick="analisar(1)">Aprovar</button><button class="sec" ${lock?'disabled':''} onclick="analisar(0)">Reprovar</button></div></div>`:`<div><h4>Revisão de analista</h4><small>Não exigida na ${j.nome}.</small></div>`}</div></section>`}
+
+/* Card de Parecer Justificado: autenticidade × validade da regra × autorização da operação */
+function parCard(f,x){const E=f.ev,p=parecer(f,x),ex=E.exit[x.id],rq=E.req[x.id],j=p.j,rc=j.docs.filter(d=>E.docs[x.id+'|'+d]).length,fin=['negado','concluido'].includes(E.st)&&!ex;
+const badge=ex?bd('Executado','ok'):p.apto&&rq?bd('Apto à execução','ok'):bd('Pendente','wa');
+const out=ex?`<div class="res okr rs">${lina('comemorando')}<div><b class="ok">Execução concluída: ${ex.t}</b> em ${esc(fdt(ex.at))}.<br>Bruto ${gl(ex.g)} · custo ${gl(ex.pen)} · líquido ${gl(ex.n)}. Destino: ${esc(j.destino[ex.t])}.${MODE=='servidor'?`<div><button class="sec" onclick="recibo('${x.id}')">Baixar recibo assinado</button></div>`:''}</div></div>`
+:p.bloq.length?`<div class="res bq rs">${lina('alerta')}<div><b class="bad">Execução bloqueada. Itens que impedem:</b><ul>${p.bloq.map(t=>`<li>${esc(t)}`).join('')}</ul>${rq?`Solicitação do beneficiário: ${rq.t}.`:'Aguardando a escolha do beneficiário no Portal.'}${rq?`<div class="acts"><button disabled>Executar como operador</button></div>`:''}</div></div>`
+:`<div class="res ap"><b>Apto.</b> ${rq?`Solicitação do beneficiário: ${rq.t}. Um operador independente executa.`:'Aguardando a escolha do beneficiário no Portal.'}${rq?`<div class="acts"><button onclick="exec('${x.id}')">Executar como operador</button></div>`:''}</div>`;
+return `<article class="pn"><div class="ph">${av(x,f.jur)}<div><h3>${esc(x.nome)}</h3><p class="m">${x.part}% das cotas · ${j.nome}</p></div>${badge}${stTag(x)}</div>
+<div class="par-g"><div><h4>Parecer justificado</h4><ul class="axes">${p.just.map(t=>`<li>${t}</li>`).join('')}</ul><ol class="it">${p.itens.map(i=>`<li class="${i.ok?'ok':'no'}"><b>Item ${i.n}</b> ${i.t}<span>${esc(i.txt)}</span></li>`).join('')}</ol></div>
+<div class="dk"><h4>Documentos exigidos<small>${rc}/${j.docs.length} recebidos</small></h4><div class="dl">${j.docs.map((d,i)=>`<label><input type="checkbox" ${E.docs[x.id+'|'+d]?'checked':''} ${ex||fin?'disabled':''} onchange="chk('${x.id}',${i},this.checked)">${d}</label>`).join('')}</div></div></div>
+${vs(f,x,'pt',rq&&rq.t)}${out}</article>`}
+
+function vEv(){const f=F(),j=J[f.jur];
+if(!f.ev){const hoje=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);return `<section class="split"><div class="dk"><div class="say sm">${lina('explicando')}<h2>Comunicar evento sucessório</h2></div><p>Informe o falecimento de ${esc(f.titular)}. A partir daí o cadastro e as revogações ficam bloqueados e a decisão segue a Regra ${j.v} (${j.nome}).</p><ol class="mini"><li>Verificar cada beneficiário</li><li>Conferir documentos e reunir ${j.conf} confirmações distintas</li><li>Aguardar o prazo de contestação${j.analista?' e a revisão do analista':''}</li><li>Executar com operador independente</li></ol></div>
+<div class="pn"><h3>Dados do óbito</h3>${comp(f)?'':'<p class="bad" role="alert">As partes dos beneficiários ativos precisam somar 100% antes de comunicar.</p>'}<div class="g"><label>Data do óbito<input id="ed" type="date" max="${hoje}"></label><label>Quem comunica (solicitante)<input id="eb" placeholder="Nome e relação com o titular"></label></div><button class="big" onclick="comunicar()">Comunicar óbito</button></div></section>`}
+const E=f.ev,A=ativos(f),ok1=A.every(x=>x.st=='verificado')&&A.every(x=>j.docs.every(d=>E.docs[x.id+'|'+d])),ok3=Core.autorizado(f),ok4=A.every(x=>E.exit[x.id]),dn=[true,ok1,ok3,ok4],cur=dn.indexOf(false),sc=i=>dn[i]?'d':i==cur?'c':'';
+return `<ol class="st"><li class="d">Óbito comunicado em ${esc(E.date)}</li><li class="${sc(1)}">Verificação e documentos</li><li class="${sc(2)}">Autorização (itens 2 a ${j.analista?4:3})</li><li class="${sc(3)}">Execuções concluídas</li></ol>${ctrl(f)}`+A.map(x=>parCard(f,x)).join('')}
+
+function vPor(){const f=F(),j=J[f.jur],L=I18N[f.jur],en=f.jur=='B'?'en':'',A=ativos(f);if(!A.some(y=>y.id==U.pb))U.pb=A[0].id;const x=A.find(y=>y.id==U.pb),E=f.ev,pt=!en;
+const tb=`<div class="tb" role="group" aria-label="Beneficiário"><div class="fg"><span>Beneficiário</span>${A.map(y=>`<button class="fl ${y.id==U.pb?'on':''}" aria-pressed="${y.id==U.pb}" onclick="U.pb='${y.id}';R()">${esc(y.nome)}</button>`).join('')}</div></div>`;
+const head=`<div class="ph">${av(x,f.jur)}<div><h3>${L.h}</h3><p class="m">${esc(x.nome)} · ${j.nome}</p></div></div><p>${esc(L.intro(f,x))}</p>`;
+const p=E?parecer(f,x):null,ex=E&&E.exit[x.id],rq=E&&E.req[x.id],d3=!!E&&j.docs.every(d=>E.docs[x.id+'|'+d]),dn=[x.ciente,x.ciente,d3,!!(ex||rq)],cur=dn.indexOf(false);
+const jr=`<ol class="st" aria-label="${L.jt}">${L.steps.map((s,i)=>`<li class="${dn[i]?'d':i==cur?'c':''}">${s}</li>`).join('')}</ol>`;
+const un=x.ciente?'':`<div class="res ap rs">${lina('explicando')}<div><b>${L.unaware}</b><div class="acts"><button onclick="ciente('${x.id}')">${L.aware}</button></div></div></div>`;
+const inv=`<div class="kp"><div><small>${pt?'Investimento':'Investment'}</small><b>${pt?'Fundo Glina Global':'Glina Global Fund'}</b><small>${pt?'fictício':'fictional'}</small></div><div><small>${pt?'Sua indicação':'Your nomination'}</small><b>${x.part}%</b><small>${pt?'das cotas de':'of the shares of'} ${esc(f.titular)}</small></div><div><small>${L.val}</small><b>${gl(Core.gross(f,x),en)}</b></div></div>`;
+if(!E)return tb+`<article class="pn" lang="${L.lang}">${head}${jr}${un}${inv}<p class="m">${L.none}</p><p class="m">${L.sim}</p></article>`;
+const rc=j.docs.filter(d=>E.docs[x.id+'|'+d]).length,docs=`<div class="dk"><h4>${L.docs}<small>${rc}/${j.docs.length} ${L.recv}</small></h4><div class="dl">${j.docs.map(d=>`<label><input type="checkbox" disabled ${E.docs[x.id+'|'+d]?'checked':''}>${d}</label>`).join('')}</div></div>`;
+let out;
+if(ex)out=`<div class="res okr rs">${lina('comemorando')}<div><b class="ok">${L.done}: ${L.ex[ex.t]}</b> · ${esc(fdt(ex.at))}<br>${gl(ex.g,en)} → ${gl(ex.n,en)}${MODE=='servidor'?`<div><button class="sec" onclick="recibo('${x.id}')">${L.rec}</button></div>`:''}</div></div>`;
+else if(p.bloqSol.length)out=`<div class="res bq rs">${lina('alerta')}<div><b class="bad">${L.pend}:</b> ${p.bloqSol.map(esc).join('; ')}.</div></div>`;
+else if(rq)out=`<div class="res ap"><b>${L.wait}</b></div>${p.bloq.length?`<div class="res bq rs" style="margin-top:10px">${lina('alerta')}<div><b class="bad">${L.pend}:</b> ${p.bloq.map(esc).join('; ')}.</div></div>`:''}`;
+else out=`<div class="res ap"><b>${L.ok}</b><div class="acts">${['portabilidade','resgate'].map((t,i)=>`<button class="${i?'sec':''}" onclick="solicitar('${x.id}','${t}')">${L.ex[t]}</button>`).join('')}</div></div>`;
+return tb+`<article class="pn" lang="${L.lang}">${head}${jr}${un}${inv}<div class="par-g">${docs}<div><h4>${L.pick}</h4><p class="m">${esc(j.nome)} · ${j.v}</p></div></div>${vs(f,x,en||'pt',rq&&rq.t)}${out}<p class="m" style="margin-top:12px">${L.sim}</p></article>`}
+
+const fdt=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})};
+function vAud(){const c=Core.verifyChain(S.log),hd=S.log.length?S.log[S.log.length-1].hash:'';
+return `<section class="au"><div class="rs">${lina(c.ok?'explicando':'alerta')}<div><h2>Verifique a integridade do livro</h2><p>Cada registro guarda caso, ator/papel, ação, instante, estado anterior/novo e versão da regra, encadeados por SHA-256. Alterar uma linha quebra a cadeia e a verificação aponta o ponto exato. Atores aparecem como pseudônimo: nenhum nome, e-mail ou documento entra no livro.</p></div></div><p>Operador do livro (identificador informativo):<br><span class="hash">${OPERADOR}</span></p><p>Cabeça da cadeia (SHA-256):<br><span class="hash">${hd}</span></p><div class="acts"><button onclick="chkLog()">Verificar Integridade SHA-256</button><button class="sec" onclick="tamper()">Simular Adulteração</button></div><div id="msg" role="status" aria-live="polite">${U.msg?`<b class="${U.msg[0]=='✓'?'ok':'bad'}">${U.msg}</b>`:''}</div>
+${MODE=='servidor'?`<h4>Verificador de recibo assinado</h4><textarea id="rj" rows="4" class="hash" aria-label="JSON do recibo" placeholder="Cole o JSON do recibo baixado após uma execução"></textarea><button class="sec" onclick="vRec()">Verificar recibo</button>`:''}</section><div class="lh"><h2>Registros</h2><p class="m">${S.log.length} no livro, do mais recente ao mais antigo</p></div><div class="tl">${S.log.map(e=>{const x=/ADULTERADO/.test(e.detail);return `<div class="ev ${x?'x':''}"><div class="top2">${bd(esc(e.action),x?'ba':'in')}<b>#${e.i}</b><span class="m">${esc(fdt(e.at))}</span></div>${esc(e.detail)}<p class="m" style="margin-top:4px">caso <b>${esc(e.caso)}</b> · ${esc(e.ator)} / ${esc(e.papel)} · ${esc(e.ant)} → ${esc(e.novo)} · regra ${esc(e.regra)}</p><details><summary class="m">hash ${e.hash.slice(0,16)}…</summary><span class="hash">${e.hash}<br>anterior ${e.prev}</span></details></div>`}).reverse().join('')}</div>`}
 const modo=()=>$('#modo').innerHTML=WAKE?'<span class="dot wa"></span>Acordando servidor...':MODE=='servidor'?'<span class="dot ok"></span>Servidor<span class="xs"> conectado</span>':'<span class="dot wa"></span>Modo local';
 function R(){modo();
 $('#hero').classList.toggle('compact',U.tab!='fam');$('#tag').innerHTML=TAGS[U.tab];$('#chips').innerHTML=U.tab=='aud'?'':chips();$('#stats').innerHTML=stats();$('#ledger').innerHTML=ledger();
 $('#app').innerHTML=U.tab=='aud'?vAud():U.tab=='fam'?vFam():U.tab=='por'?vPor():vEv();
 document.querySelectorAll('nav button').forEach(x=>{const on=x.dataset.t==U.tab;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')})}
 
-function vPor(){const f=F();if(!f.bens.some(y=>y.id==U.pb))U.pb=f.bens[0].id;const x=f.bens.find(y=>y.id==U.pb),L=Core.I18N[x.pais],en=x.pais=='US'?'en':'pt',fm=c=>Core.fmt(c,'USD',en);
-const tb=`<div class="tb" role="group" aria-label="Beneficiário"><div class="fg"><span>Beneficiário</span>${f.bens.map(y=>`<button class="fl ${y.id==U.pb?'on':''}" aria-pressed="${y.id==U.pb}" onclick="U.pb='${y.id}';R()">${esc(y.nome)}</button>`).join('')}</div></div>`;
-const head=`<div class="ph">${av(x)}<div><h3>${L.h}</h3><p class="m">${esc(x.nome)} · ${J[x.pais].nome}</p></div></div><p>${esc(L.intro(f,x))}</p>`;
-if(!f.ev)return tb+`<article class="pn" lang="${L.lang}">${head}<p class="m">${L.none}</p><p class="m">${L.sim}</p></article>`;
-const p=Core.parecer(f,x),e=f.ev.exit[x.id],g=Core.gross(f,x),tx=Core.taxC(g,p.bps),rc=p.docs.filter(d=>f.ev.docs[x.id+'|'+d]).length;
-const out=e?`<div class="res okr"><b class="ok">${L.done}: ${L.ex[e.t]}</b> · ${e.at}<br>${fm(e.g)} → ${fm(e.n)}${MODE=='servidor'?`<div><button class="sec" onclick="recibo('${x.id}')">${L.rec}</button></div>`:''}</div>`
-:p.bloq.length?`<div class="res bq"><b class="bad">${L.pend}:</b> ${p.bloq.map(esc).join('; ')}.</div>`
-:`<div class="res ap"><b>${L.ok}</b><div class="acts">${['portabilidade','resgate'].map((t,i)=>`<button class="${i?'sec':''}" onclick="saida('${x.id}','${t}')">${L.ex[t]}</button>`).join('')}</div><p class="m" style="margin-top:10px">${L.ex.portabilidade}: ${L.exd.portabilidade}<br>${L.ex.resgate}: ${L.exd.resgate} ${Core.pct(p.bps)}.</p></div>`;
-return tb+`<article class="pn" lang="${L.lang}">${head}<div class="cmp"><div class="dk"><h4>${L.docs}<small>${rc}/${p.docs.length} ${L.recv}</small></h4><div class="dl">${p.docs.map(d=>`<label><input type="checkbox" disabled ${f.ev.docs[x.id+'|'+d]?'checked':''}>${d}</label>`).join('')}</div></div><div><h4>${L.pick}</h4><div class="kp"><div><small>${L.val}</small><b>${fm(g)}</b>${en=='pt'?`<small>${Core.fmt(Core.fx(g),'BRL')}</small>`:''}</div><div><small>${L.net}</small><b>${fm(g-tx)}</b></div></div></div></div>${out}<p class="m" style="margin-top:12px">${L.sim}</p></article>`}
 let demoOn=false;const sleep=ms=>new Promise(r=>setTimeout(r,reduce()?150:ms));
 async function demo(){if(demoOn)return;demoOn=true;const Y=new Date(Date.now()-864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),
-J2={nome:'James Whitfield',rel:'Filho',part:60,pais:'US',doc:'314-27-6085',email:'james@example.com'};
+J2={nome:'James Whitfield',rel:'Filho',part:60,doc:'FB-405128-1',email:'james@example.com'},TA='Testemunha Alfa',TB='Testemunha Beta';
 const seq=[['Reiniciando a demonstração com dados fictícios','fam','almeida','reset',{}],
-['Família Almeida: Marina (CPF) verificada automaticamente','fam','almeida','verif',{id:'b1'}],['Pedro mora nos EUA: verificado, caso multi-jurisdição','fam','almeida','verif',{id:'b2'}],
-['Óbito de Carlos Almeida comunicado','ev','almeida','comunicar',{date:Y,by:'Marina Almeida (filha)'}],['Documentos exigidos recebidos','ev','almeida','docs',{}],
-['Portal: Marina escolhe portabilidade','por','almeida','saida',{id:'b1',t:'portabilidade'}],['Portal: Pedro escolhe resgate (retenção de 10%)','por','almeida','saida',{id:'b2',t:'resgate'}],
-['Família Whitfield: o SSN de James (área 666) é inválido e vai à revisão humana','fam','whitfield','verif',{id:'b3'}],['Revisor humano rejeita o cadastro','fam','whitfield','rev',{id:'b3',ok:false}],
-['Cadastro corrigido: nova versão no histórico','fam','whitfield','saveB',{id:'b3',v:J2}],['James verificado','fam','whitfield','verif',{id:'b3'}],['Sofia (CPF) verificada','fam','whitfield','verif',{id:'b4'}],
-['Óbito de Eleanor Whitfield comunicado','ev','whitfield','comunicar',{date:Y,by:'James Whitfield (filho)'}],['Documentos exigidos recebidos','ev','whitfield','docs',{}],
-['Portal (English): James escolhe portability','por','whitfield','saida',{id:'b3',t:'portabilidade'}],['Portal: Sofia escolhe resgate','por','whitfield','saida',{id:'b4',t:'resgate'}]];
-try{for(const [m,tab,fam,type,p] of seq){U.tab=tab;U.fam=fam;U.msg='';U.edit=U.hist=null;if(tab=='por')U.pb=(p&&p.id)||U.pb;toast(m,1);let ok=true;
- if(type=='docs'){const f=F();for(const x of f.bens)for(const d of Core.parecer(f,x).docs)ok=ok&&await act('chk',{fam,id:x.id,doc:d,on:true})}else ok=await act(type,{fam,...p});
- R();if(!ok)return;await sleep(1200)}
+['Família Almeida (Jurisdição A): Marina verificada','fam','almeida','verif',{id:'b1'}],['Pedro verificado','fam','almeida','verif',{id:'b2'}],['Helena nem sabia que era beneficiária: verificada','fam','almeida','verif',{id:'b3'}],
+['Portal: Helena recebe a notícia e toma ciência','por','almeida','ciente',{id:'b3'}],
+['Evento comunicado por Marina (solicitante)','ev','almeida','comunicar',{date:Y,by:'Marina Almeida (filha)'}],['Documentos fictícios conferidos','ev','almeida','docs',{}],
+['Segregação: quem comunicou não pode confirmar','ev','almeida','confirmar',{ator:'Marina Almeida (filha)'},1],
+['Testemunha Alfa confirma (1/2)','ev','almeida','confirmar',{ator:TA}],['A mesma pessoa de novo: não conta como 2ª testemunha','ev','almeida','confirmar',{ator:TA},1],['Testemunha Beta confirma (2/2)','ev','almeida','confirmar',{ator:TB}],
+['Portal: Marina escolhe portabilidade','por','almeida','solicitar',{id:'b1',t:'portabilidade'}],['Portal: Pedro escolhe resgate (penalidade de 5% + GL$ 10,00)','por','almeida','solicitar',{id:'b2',t:'resgate'}],['Portal: Helena escolhe portabilidade','por','almeida','solicitar',{id:'b3',t:'portabilidade'}],
+['Bloqueado: prazo de contestação ainda aberto (item 3 da Regra A)','ev','almeida','executar',{id:'b1'},1],
+['Prazo de contestação encerra sem contestação','ev','almeida','avancar',{dias:30}],
+['Operador executa a portabilidade de Marina','ev','almeida','executar',{id:'b1'}],['Operador executa o resgate de Pedro','ev','almeida','executar',{id:'b2'}],['Operador executa a portabilidade de Helena','ev','almeida','executar',{id:'b3'}],
+['Família Whitfield (Jurisdição B): a indicação de Henry já foi revogada na versão 2','fam','whitfield','verif',{id:'b4'}],['O ID de James é inválido e vai à revisão humana','fam','whitfield','rev',{id:'b4',ok:false}],
+['Cadastro corrigido: nova versão no histórico','fam','whitfield','saveB',{id:'b4',v:J2}],['James verificado','fam','whitfield','verif',{id:'b4'}],['Sofia verificada','fam','whitfield','verif',{id:'b5'}],
+['Evento comunicado por James (solicitante)','ev','whitfield','comunicar',{date:Y,by:'James Whitfield (filho)'}],['Documentos fictícios conferidos','ev','whitfield','docs',{}],
+['Testemunha Alfa confirma (1/2)','ev','whitfield','confirmar',{ator:TA}],['Testemunha Beta confirma (2/2)','ev','whitfield','confirmar',{ator:TB}],
+['Portal (English): James chooses portability','por','whitfield','solicitar',{id:'b4',t:'portabilidade'}],['Portal: Sofia escolhe resgate','por','whitfield','solicitar',{id:'b5',t:'resgate'}],['Prazo de contestação encerra sem contestação','ev','whitfield','avancar',{dias:30}],
+['Duas confirmações e prazo ok, mas B exige analista: item 4 bloqueia','ev','whitfield','executar',{id:'b4'},1],
+['Analista independente aprova a revisão','ev','whitfield','analisar',{ok:true,ator:'Analista de plantão'}],['Operador executa a portabilidade de James','ev','whitfield','executar',{id:'b4'}],['Operador executa o resgate de Sofia','ev','whitfield','executar',{id:'b5'}]];
+try{for(const [m,tab,fam,type,p,expectFail] of seq){U.tab=tab;U.fam=fam;U.msg='';U.edit=U.hist=U.rev=null;if(tab=='por')U.pb=(p&&p.id)||U.pb;toast(m,1);let ok=true;
+ if(type=='docs'){const f=F();for(const x of ativos(f))for(const d of J[f.jur].docs)ok=ok&&await act('chk',{fam,id:x.id,doc:d,on:true})}else ok=await act(type,{fam,...p});
+ R();if(expectFail){await sleep(2600);continue}if(!ok)return;await sleep(1100)}
 U.tab='aud';await chkLog();toast('Roteiro concluído. Baixe os recibos na aba Portal ou verifique a trilha.')}finally{demoOn=false}}
 
 let MODE='local',WAKE=0;
@@ -385,18 +484,20 @@ async function api(path,o={}){const c=new AbortController(),t=setTimeout(()=>c.a
 try{const r=await fetch(window.API_BASE+path,{...o,signal:c.signal,headers:{'content-type':'application/json','x-sid':SID}});return {ok:r.ok,d:await r.json()}}finally{clearTimeout(t);clearTimeout(wk);if(w){WAKE=0;modo();untoast()}}}
 async function act(type,p){if(MODE=='servidor'){try{const r=await api('/api/action',{method:'POST',body:JSON.stringify({type,p})});if(!r.ok&&r.d.error){toast(r.d.error);return false}if(r.d.state){S=r.d.state;return true}}catch(e){MODE='local';modo();toast('Servidor indisponível. Continuando em modo local com o mesmo motor de regras.')}}
 const x=Core.apply(S,type,p);if(x.error){toast(x.error);return false}save();return true}
-async function saveB(){const f=F(),v={nome:$('#fn').value.trim(),rel:$('#fr').value.trim(),part:+$('#fp').value,pais:$('#fc').value,doc:$('#fd').value.trim(),email:$('#fe').value.trim()};if(await act('saveB',{fam:f.id,id:U.edit,v}))U.edit=null;R()}
-async function verif(id){await act('verif',{fam:U.fam,id});R()}
-async function rev(id,ok){await act('rev',{fam:U.fam,id,ok:!!ok});R()}
-async function comunicar(){await act('comunicar',{fam:U.fam,date:$('#ed').value,by:$('#eb').value.trim()});R()}
-async function chk(id,i,on){const f=F(),x=f.bens.find(y=>y.id==id);await act('chk',{fam:U.fam,id,doc:parecer(f,x).docs[i],on});R()}
-async function saida(id,t){await act('saida',{fam:U.fam,id,t});R()}
-async function tamper(){await act('tamper',{});U.msg='O registro #2 foi alterado. Clique em Verificar integridade.';R()}
-async function reset(){await act('reset',{});U.edit=U.hist=null;U.msg='';R()}
+const go=async(type,p,fn)=>{const ok=await act(type,{fam:U.fam,...p});if(ok&&fn)fn();R();return ok};
+const saveB=()=>go('saveB',{id:U.edit,v:{nome:$('#fn').value.trim(),rel:$('#fr').value.trim(),part:+$('#fp').value,doc:$('#fd').value.trim(),email:$('#fe').value.trim()}},()=>{U.edit=null});
+const verif=id=>go('verif',{id}),rev=(id,ok)=>go('rev',{id,ok:!!ok}),revogar=id=>go('revogar',{id,dest:$('#rd').value},()=>{U.rev=null}),ciente=id=>go('ciente',{id});
+const comunicar=()=>go('comunicar',{date:$('#ed').value,by:$('#eb').value.trim()});
+const chk=(id,i,on)=>go('chk',{id,doc:J[F().jur].docs[i],on});
+const confirmar=()=>go('confirmar',{ator:$('#cn').value.trim()}),avancar=n=>go('avancar',{dias:n}),contestar=()=>go('contestar',{ator:$('#ctn').value.trim(),motivo:$('#ctm').value.trim()});
+const analisar=ok=>go('analisar',{ok:!!ok,ator:'Analista de plantão'}),decidir=ok=>go('decidir',{ok:!!ok});
+const solicitar=(id,t)=>go('solicitar',{id,t}),exec=id=>go('executar',{id,ator:'Operador de plantão'});
+async function tamper(){await act('tamper',{});U.msg='O registro #2 foi alterado. Clique em Verificar Integridade SHA-256.';R()}
+async function reset(){await act('reset',{});U.edit=U.hist=U.rev=null;U.msg='';R()}
 async function chkLog(){const l=Core.verifyChain(S.log);let m=l.ok?`✓ Navegador: ${l.count} registros íntegros.`:`✗ Navegador: cadeia quebrada no registro #${l.broken}.`;
 if(MODE=='servidor'){try{const r=await api('/api/audit/verify');m+=r.d.ok?` ✓ Servidor: ${r.d.count} registros íntegros.`:` ✗ Servidor: cadeia quebrada no registro #${r.d.broken}.`}catch(e){}}U.msg=m;R()}
 async function recibo(id){try{const r=await api(`/api/receipt/${U.fam}/${id}`);if(!r.ok)return toast(r.d.error||'Falha ao gerar recibo.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r.d,null,2)],{type:'application/json'}));a.download=`recibo-${id}.json`;a.click()}catch(e){toast('Não foi possível gerar o recibo: servidor indisponível.')}}
 async function vRec(){let j;try{j=JSON.parse($('#rj').value)}catch(e){U.msg='✗ JSON inválido.';return R()}let r;try{r=await api('/api/receipt/verify',{method:'POST',body:JSON.stringify(j)})}catch(e){return toast('Servidor indisponível para verificar o recibo.')}U.msg=r.d.ok?(r.d.naTrilha?'✓ Recibo autêntico: assinatura válida e registro presente na trilha.':'✗ Assinatura válida, mas o registro não está na trilha desta sessão.'):'✗ '+(r.d.error||'Recibo adulterado ou inválido.');R()}
 (async()=>{try{const hl=await api('/api/health');if(hl.ok&&hl.d.regras&&hl.d.regras!==Core.rulesHash)toast('O motor de regras deste navegador difere do servidor. Recarregue com Ctrl+F5.',1);const r=await api('/api/state');if(r.ok&&r.d.state){S=r.d.state;MODE='servidor'}}catch(e){}
-if(!S){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.fams)S=Core.seed()}R()})();
+if(!S){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||S.v!==3||!S.fams)S=Core.seed()}R()})();
 </script></body></html>
