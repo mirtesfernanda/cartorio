@@ -1,0 +1,30 @@
+
+/* ===== Responsivo ===== */
+@media(max-width:980px){
+ .hero-in{grid-template-columns:1fr}.ledger{display:none}
+ .hero::after{right:-30%;opacity:.55}
+ .hl,.split,.faq,.par-g{grid-template-columns:1fr}
+ .how ol{grid-template-columns:repeat(2,1fr)}.how li:last-child{grid-column:1/-1}
+ .ft-in{grid-template-columns:1fr 1fr}.ft-in>:first-child{grid-column:1/-1}
+}
+@media(max-width:720px){
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--nv)}
+ .bar{height:56px;justify-content:space-between}.brand small,.xs{display:none}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(3,6,16,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #14203a;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ nav button{flex-direction:column;gap:3px;font-size:11.5px;padding:8px 2px;border-radius:12px;justify-content:center;white-space:normal;text-align:center;min-width:0;line-height:1.2}
+ #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+ .jur,.cmp,.kp,.vs{grid-template-columns:1fr}.st{grid-template-columns:1fr 1fr}
+ .rs{flex-direction:column;align-items:flex-start}.say .bub{max-width:none}
+ .job{grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px}.av{width:44px;height:44px}
+ .job .acts{grid-column:1/-1;justify-content:stretch}.job .acts button{flex:1}
+ .pr{flex-wrap:wrap;gap:6px}.pr .bar2{width:100%}
+ .cta button,.cta-b button{flex:1}.sb button{flex:none}
+ .faq details p{padding-right:0}
+ .tb{flex-direction:column;gap:12px}
+}
+@media(max-width:480px){
+ .how ol,.st{grid-template-columns:1fr}.hl-grid b{font-size:17px}.ft-in{grid-template-columns:1fr}
+ .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:20px}.stats div{min-width:0;padding:9px 8px}.stats b{font-size:20px}.stats small{font-size:10px;display:block;line-height:1.2}
+ .facts,.badge-m{display:none}.badge-row{margin-bottom:16px}.hero{padding-top:28px}
+}

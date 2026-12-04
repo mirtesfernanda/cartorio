@@ -13,5 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - name: Check assembled artifacts
+        run: node scripts/assemble.cjs --check
       - name: Testes (SHA-256, jurisdições A/B, penalidade, concorrência e rotas HTTP)
         run: node --test
