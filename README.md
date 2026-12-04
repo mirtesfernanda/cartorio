@@ -1,5 +1,7 @@
 # Cartório Digital de Beneficiários (Hacklab Glina, desafio D-6)
 
+**Demo (sem login):** https://mirtesfernanda.github.io/cartorio/
+
 Aplicação web com frontend em HTML + JavaScript puro e backend em Node.js (sem dependências, sem login, sem instalação para quem testa) que organiza **beneficiários, evidências e decisões de sucessão** em um fluxo auditável, com regras didáticas e revisão humana. A mascote **Lina** (kit Hacklab Glina 2026) guia as telas.
 
 > Duas **jurisdições fictícias (A e B)** são hipóteses do laboratório. Nenhuma regra representa a lei de um país real, e nada aqui é aconselhamento jurídico.
@@ -8,7 +10,8 @@ Aplicação web com frontend em HTML + JavaScript puro e backend em Node.js (sem
 - **Indicação, alteração e revogação versionadas:** cada mudança cria uma versão e exige nova verificação. A família Whitfield já traz uma **revogação de indicação anterior** (b6, v2); o botão **Revogar Indicação** repete o fluxo, realocando a parte.
 - **Beneficiária que não sabia:** Helena Costa (Almeida) foi indicada sem aviso. O Portal mostra a jornada *receber a notícia → identificar o investimento → comprovar vínculo → escolher o próximo passo* e registra a ciência.
 - **Evento sucessório e conferência:** comunicação, documentos textuais fictícios, confirmações independentes, prazo de contestação simulado, contestação e decisão.
-- **Parecer justificado:** separa **autenticidade** do documento, **validade** da regra e **autorização** da operação. Cada pendência cita o item da regra que impede o avanço.
+- **Parecer justificado:** exibe os 3 pilares do guia D-6: **(1) autenticidade do documento** (verificação criptográfica/hash), **(2) validade da regra fictícia** (Jurisdição A ou B, versão e item aplicado) e **(3) autorização da operação** (solicitante, 2 testemunhas distintas e, no caso B, analista). Cada pendência cita o item da regra que impede o avanço. O software organiza evidências e **não substitui decisão judicial ou cartorária real**.
+- **Documentos fictícios do caso:** botão **Ver Documentos Fictícios do Caso** (aba Evento e Portal) mostra os textos de Comunicação do Evento, Comprovação de Vínculo e Termo de Conferência, sem dados reais.
 - **Portabilidade vs. Resgate lado a lado**, com a conta da penalidade simulada.
 - **Segregação de funções:** quem solicita ≠ quem confirma ≠ quem revisa ≠ quem executa, validada no servidor.
 - **Concorrência e idempotência:** pedidos simultâneos são serializados; no máximo uma execução por beneficiário.
@@ -22,7 +25,7 @@ flowchart LR
   subgraph Navegador
     UI["index.html<br/>(UI + Lina)"] --> CJ["core.js<br/>(motor de regras)"]
   end
-  subgraph Servidor["backend/server.js (Node, sem dependências)"]
+  subgraph Servidor["server.js (Node, sem dependências)"]
     API["API REST<br/>/api/action · /api/state"] --> CS["core.js<br/>(mesmo módulo)"]
     CS --> LOG["Trilha SHA-256<br/>(sem dados pessoais)"]
     API --> REC["Recibo HMAC-SHA256"]
@@ -104,8 +107,8 @@ stateDiagram-v2
 ## Núcleo técnico
 - **SHA-256 próprio (FIPS 180-4)** em `core.js`, validado em `test/core.test.js` contra `crypto.createHash('sha256')`.
 - **Autorização a cada operação:** `Core.PERM` mapeia ação → papéis; o servidor recusa papel indevido (ver referência OWASP). Em produção o papel viria de sessão autenticada.
-- **Atomicidade e idempotência:** `Core.apply` é síncrono, então pedidos simultâneos são serializados. Repetir uma operação já aplicada devolve `{dup:true}` sem novo registro; `p.rv` (versão do caso) detecta conflito otimista.
-- **Trilha:** `hash = SHA-256([i, instante, caso, ator, papel, ação, detalhe, estado anterior, estado novo, versão da regra, hash anterior])`. Atores são pseudônimos (`p-` + 8 hex de SHA-256 do nome normalizado); a trilha não guarda nome, e-mail nem documento.
+- **Atomicidade e idempotência:** `Core.apply` é síncrono, então pedidos simultâneos são serializados. O servidor também aceita `Idempotency-Key`. Repetir uma operação já aplicada devolve `{dup:true}` sem novo registro; `p.rv` (versão do caso) detecta conflito otimista.
+- **Trilha:** `hash = SHA-256([i, instante, caso, ator, papel, ação, detalhe, estado anterior, estado novo, versão da regra, hash anterior])`. Atores são pseudônimos (`p-` + 10 hex de um hash do nome normalizado **com segredo do servidor**, então não dá para confirmar por dicionário que uma pessoa conhecida participou); a trilha não guarda nome, e-mail nem documento.
 - **ID fictício:** `FA-000000-0` / `FB-000000-0`, dígito = Σ(dígito × posição) mod 10. Nenhum documento real é usado.
 - **Impressão das regras:** `Core.rulesHash` é exposta em `GET /api/health`; a interface avisa se navegador e servidor divergirem.
 
@@ -114,44 +117,36 @@ stateDiagram-v2
 |---|---|
 | `GET /api/health` | Estado do serviço e `regras`; com `x-sid`, inclui a cadeia da sessão |
 | `GET /api/state` | Estado da sessão |
-| `POST /api/action` | `saveB`, `revogar`, `verif`, `rev`, `ciente`, `comunicar`, `chk`, `confirmar`, `avancar`, `contestar`, `analisar`, `decidir`, `solicitar`, `executar`, `tamper`, `reset` |
+| `POST /api/action` | Aceita o cabeçalho opcional `Idempotency-Key`: repetir o pedido devolve a resposta original (`replay:true`) sem reaplicar; a mesma chave com outro corpo é recusada. Ações: `saveB`, `revogar`, `verif`, `rev`, `ciente`, `comunicar`, `chk`, `confirmar`, `avancar`, `contestar`, `analisar`, `decidir`, `solicitar`, `executar`, `tamper`, `reset` |
 | `GET /api/audit/verify` | Verifica a cadeia SHA-256 no servidor |
 | `GET /api/receipt/:familia/:beneficiario` | Recibo assinado (centavos) |
 | `POST /api/receipt/verify` | Confere assinatura e presença na trilha |
-| `GET /assets/lina/lina-*.png` | Cinco poses da Lina (lista fechada) |
-
-## Estrutura do repositório
-
-- `frontend/` reúne os fontes editáveis de HTML, CSS e JavaScript da interface.
-- `shared/` reúne os fontes editáveis das regras de negócio e da criptografia compartilhadas pelo navegador e pelo servidor.
-- `backend/` contém a entrada do servidor Node.js, a API e os módulos de leitura de requisições e entrega de arquivos estáticos.
-- `assets/`, `test/` e `docs/` contêm, respectivamente, os recursos visuais, os testes e a documentação.
-- `config/delivery.json` define a ordem de montagem. `scripts/assemble.cjs` monta os artefatos. `render.yaml` e `.github/workflows/ci.yml` configuram a hospedagem e a integração contínua.
-
-`index.html` e `core.js`, na raiz, são artefatos gerados incluídos no repositório. Edite os fontes em `frontend/` ou `shared/` e rode a montagem para atualizar os artefatos. A verificação compara os bytes gerados com os arquivos na raiz sem escrever neles. A CI executa essa mesma verificação antes dos testes.
-
-```sh
-node scripts/assemble.cjs
-node scripts/assemble.cjs --check
-```
+| `GET /assets/lina/lina-*.png` | Seis poses da Lina, inclusive `lina-rosto.png` (lista fechada, `image/png`) |
 
 ## Como rodar e testar
-
-Na raiz do repositório, use Node.js 18 ou superior. O projeto não requer instalação de dependências.
-
-```sh
-npm start   # http://localhost:3000
-npm test    # executa node --test
 ```
-
-Para iniciar diretamente com Node.js, execute `node backend/server.js`.
-
-Os testes cobrem: SHA-256, ID fictício, fórmula de penalidade, soma ≠ 100%, duplicados, mudança após o início da análise, revogação versionada e idempotente, papéis, cenários A e B (inclusive bloqueio pelo item 4), mesma pessoa não conta duas vezes, contestação e decisão, concorrência (uma execução), trilha sem dados pessoais e adulteração, rotas HTTP, recibo e arquivos estáticos.
+npm start         # ou: node backend/server.js  →  http://localhost:3000 (Node 18+; sem npm install)
+node --test       # core.test.js e server.test.js
+```
+Os testes cobrem: matriz completa papel × ação (acesso permitido e negado), `Idempotency-Key`, pseudônimo com segredo, SHA-256, ID fictício, fórmula de penalidade, soma ≠ 100%, duplicados, mudança após o início da análise, revogação versionada e idempotente, papéis, cenários A e B (inclusive bloqueio pelo item 4), mesma pessoa não conta duas vezes, contestação e decisão, concorrência (uma execução), trilha sem dados pessoais e adulteração, rotas HTTP, recibo e arquivos estáticos.
 
 ## Submissão Hacklab Glina
 **Resumo.** Cartório Digital de Beneficiários: duas famílias fictícias, duas jurisdições fictícias (A e B), decisão explicável com revisão humana, trilha SHA-256 e comparação Portabilidade vs. Resgate com penalidade simulada.
 
 **Teste sem login.** Abra o link público (aba anônima), clique em **Rodar roteiro de demonstração** e acompanhe os bloqueios e as execuções. Manualmente: família Whitfield (Jurisdição B) → Evento sucessório → 2 confirmações → **Encerrar prazo** → tente executar (bloqueio do item 4) → **Aprovar** como analista → executar. Na aba Auditoria use **Verificar Integridade SHA-256** e **Simular Adulteração**. O Portal da Helena mostra a jornada de quem não sabia da indicação.
+
+## O que segue para avaliação humana e o que não foi implementado
+**Segue para avaliação humana (o sistema não decide sozinho):**
+- Revisão de cadastro de beneficiário com ID fictício inválido ou rejeitado.
+- Análise do caso da Jurisdição B (item 4): sem analista humano, a execução permanece bloqueada.
+- Decisão sobre contestação (procedente ou improcedente).
+- Qualquer valor jurídico: o parecer organiza evidências (autenticidade, validade da regra fictícia, autorização) e não substitui decisão judicial ou cartorária real.
+
+**Não foi implementado:**
+- Autenticação real de usuários (papéis simulados), banco com log somente de acréscimo e carimbo de tempo externo.
+- Credenciais verificáveis (W3C VC), verificação de documentos reais e OCR.
+- Notificação real ao beneficiário (e-mail, SMS) e múltiplos servidores.
+- Conflito de leis entre jurisdições (cada família segue uma só regra) e qualquer regra de país real.
 
 **Limitações e o que ficou para avaliação humana.**
 - Sem autenticação: papéis e atores são simulados; o servidor controla o livro (quem o controla, controla a trilha). Produção pediria banco com log somente de acréscimo, perfis autenticados e ancoragem do hash em carimbo de tempo.

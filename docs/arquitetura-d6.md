@@ -6,5 +6,5 @@ O sistema utiliza arquitetura isomórfica baseada em `core.js` (núcleo puro sem
 - `docs/`: Documentação técnica e roteiro de avaliação.
 
 ## Regras de Jurisdição Fictícia
-- **Jurisdição A (`A-1.0`):** Exige 2 testemunhas distintas + decurso de prazo sem contestação procedente. Bloqueia intervenção de analista.
-- **Jurisdição B (`B-1.0`):** Exige 2 testemunhas distintas + parecer favorável de analista humano (Item 4).
+- **Jurisdição A (`A-1.0`):** Exige 3 documentos, 2 confirmações de pessoas distintas e prazo de contestação (3 dias simulados) sem contestação. Não exige analista; a ação de analista é recusada.
+- **Jurisdição B (`B-1.0`):** Exige 4 documentos, 2 confirmações de pessoas distintas, prazo de 5 dias simulados sem contestação e parecer favorável de analista humano (item 4).

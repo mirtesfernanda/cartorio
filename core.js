@@ -89,13 +89,16 @@ const now=()=>new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const clip=(s,n)=>String(s==null?'':s).trim().slice(0,n);
 const nrm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 /* Pseudônimo estável do ator: a trilha nunca guarda nome, e-mail nem documento. */
-const pseu=n=>'p-'+sha('d6|'+nrm(n)).slice(0,8);
+/* O pseudônimo usa um segredo (sal) do servidor: sem ele, ninguém confirma por dicionário que uma pessoa conhecida participou do caso. */
+let SALT=(()=>{try{const a=new Uint32Array(4);(globalThis.crypto||require('crypto').webcrypto).getRandomValues(a);return Array.from(a,x=>x.toString(16)).join('')}catch(e){return String(Math.random())+Date.now()}})();
+const setSalt=s=>{if(s)SALT=String(s)};
+const pseu=n=>'p-'+sha('d6|'+SALT+'|'+sha(SALT+'|'+nrm(n))).slice(0,10);
 const hashE=e=>sha(JSON.stringify([e.i,e.at,e.caso,e.ator,e.papel,e.action,e.detail,e.ant,e.novo,e.regra,e.prev]));
 function addLog(S,o){const p=S.log[S.log.length-1],e={i:S.log.length+1,at:new Date().toISOString(),caso:o.caso||'-',ator:o.ator||'sistema',papel:o.papel||'sistema',action:o.action,detail:o.detail||'',ant:o.ant||'-',novo:o.novo||'-',regra:o.regra||'global-1.0',prev:p?p.hash:PAD};e.hash=hashE(e);S.log.push(e);return e}
 function verifyChain(log){let p=PAD;for(const e of log){if(e.prev!=p||hashE(e)!=e.hash)return {ok:false,broken:e.i,count:log.length};p=e.hash}return {ok:true,count:log.length}}
 
 const b=(id,nome,rel,part,doc,email,o)=>Object.assign({id,nome,rel,part,doc,email,st:'pendente',mot:'',ciente:true,ver:[{v:1,at:now(),txt:'Cadastro inicial ('+part+'%)'}]},o||{});
-function seed(){const S={v:3,fams:[
+function seed(){const S={v:4,fams:[
  {id:'almeida',nome:'Família Almeida',jur:'A',titular:'Carlos Almeida',cotas:1000,ev:null,rv:0,bens:[
   b('b1','Marina Almeida','Filha',50,'FA-104520-3','marina@exemplo.com'),
   b('b2','Pedro Almeida','Filho',30,'FA-208371-9','pedro@exemplo.com'),
@@ -128,11 +131,22 @@ function parecer(f,x){const k=f.jur,j=J[k],e=f.ev,D=(e&&e.docs)||{},nc=e?e.conf.
  const bloq=bloqSol.slice();if(e&&e.st=='negado')bloq.push('contestação procedente: caso negado (decisão final)');
  for(const i of itens)if(i.n>1&&!i.ok)bloq.push(`Regra ${k} · item ${i.n} (${i.t}): ${i.txt}`);
  if(!e)bloq.push('nenhum evento sucessório comunicado');
- const just=[`<b>Autenticidade</b>: ${j.docs.length-falta.length}/${j.docs.length} documentos textuais fictícios conferidos e identidade ${x.st=='verificado'?'verificada':'ainda não verificada'}. Um documento autêntico não decide sozinho a sucessão.`,
-  `<b>Validade da regra</b>: ${j.nome}, versão ${j.v}. ${j.regra} É uma hipótese do laboratório, não a lei de um país real.`,
-  `<b>Autorização da operação</b>: ${itens.filter(i=>i.n>1).map(i=>`item ${i.n} ${i.ok?'cumprido':'pendente'}`).join(' · ')}.`];
+ const itA=itens.filter(i=>i.n>1),pen=itA.filter(i=>!i.ok).map(i=>i.n),aplic=pen.length?`${pen.length>1?'itens':'item'} ${pen.join(', ')} ${pen.length>1?'impedem':'impede'} o avanço`:'todos os itens 2 a '+(j.analista?4:3)+' cumpridos';
+ const just=[`<b>1 · Autenticidade do documento</b> (verificação criptográfica/hash): ${j.docs.length-falta.length}/${j.docs.length} documentos textuais fictícios conferidos e identidade ${x.st=='verificado'?'verificada':'ainda não verificada'}; cada ato é selado na trilha por SHA-256 encadeado e o recibo por HMAC. Um documento autêntico não decide sozinho a sucessão.`,
+  `<b>2 · Validade da regra fictícia</b>: ${j.nome}, versão ${j.v}; itens aplicados 1 a ${j.analista?4:3} (${aplic}). ${j.regra} É uma hipótese do laboratório, não a lei de um país real.`,
+  `<b>3 · Autorização da operação</b> (segregação de papéis): solicitante ${e?'registrado':'pendente'} · testemunhas distintas ${nc}/${j.conf}, diferentes do solicitante${j.analista?` · analista humano ${e&&e.anal?(e.anal.ok?'aprovou':'reprovou'):'pendente'} (caso B)`:''} · operador independente executa. ${itA.map(i=>`item ${i.n} ${i.ok?'cumprido':'pendente'}`).join(' · ')}. O software organiza evidências; não substitui decisão judicial ou cartorária real.`];
  if(j.analista&&nc>=j.conf&&!(e&&e.anal&&e.anal.ok))just.push(`Mesmo com ${nc} confirmações distintas, o caso permanece <b>pendente</b>: o item 4 da regra fictícia B exige revisão de analista humano.`);
  return {j,itens,just,bloqSol,bloq,apto:!bloq.length}}
+/* Documentos textuais FICTÍCIOS do caso (sem dados reais: pessoas fictícias, solicitante só como pseudônimo). */
+function docTexts(f,x){const k=f.jur,j=J[k],e=f.ev,en=k=='B',d=e?e.date:(en?'[to be reported]':'[a comunicar]'),by=e?e.byK:(en?'[pending]':'[pendente]'),n=x?x.nome:'—',r=x?x.rel:'—';
+ const T=en?[`Notice of succession event. Fictional holder ${f.titular} is reported deceased on ${d} (fictional event). Reported by requester ${by}. Fund: Glina Global Fund (fictional). Rule: ${j.v}.`,
+  `The reporter states that ${n} (${({Filho:"Son",Filha:"Daughter",Cônjuge:"Spouse",Irmão:"Brother",Irmã:"Sister",Pai:"Father",Mãe:"Mother"})[r] || r}) is the nominated beneficiary of ${f.titular}. Fictional ID ${x?x.doc?'on file':'pending':'pending'}. No real document attached.`,
+  `Review record. The reviewer checked that the notice and the proof are consistent and match the registered nomination. This record checks authenticity only; it does not decide validity or authorization.`,
+  `The case follows fictional rule ${j.v}: 2 distinct witnesses, ${j.prazo}-day simulated challenge period and human analyst review. Educational simulation.`]
+ :[`O titular fictício ${f.titular} é comunicado como falecido em ${d} (evento fictício). Solicitante: ${by}. Fundo: Fundo Glina Global (fictício). Regra: ${j.v}.`,
+  `O solicitante declara que ${n} (${r}) é beneficiário(a) indicado(a) por ${f.titular}. ID fictício ${x&&x.doc?'registrado':'pendente'}. Nenhum documento real anexado.`,
+  `O conferente verificou que a comunicação e a comprovação são coerentes com a indicação registrada. Este termo atesta apenas a autenticidade; não decide validade da regra nem autorização.`];
+ return j.docs.map((t,i)=>({t:en?t:(i==2?'Termo de conferência':t),txt:T[i]}))}
 /* Comparativo Portabilidade × Resgate com a conta da penalidade simulada passo a passo. */
 function compara(f,x,lang){const k=f.jur,g=gross(f,x),m=c=>fmt(c,lang);return ['portabilidade','resgate'].map(t=>{const r=J[k].pen[t],pv=half(g*r.bps,BPS_DEN),c=Math.min(g,pv+r.fixo);
  return {t,bps:r.bps,fixo:r.fixo,g,pv,fee:c,net:g-c,destino:J[k].destino[t],formula:`${pct(r.bps)} × ${lang=='en'?'gross':'bruto'} + ${m(r.fixo)}`,conta:`round(${m(g)} × ${r.bps}/10000) + ${m(r.fixo)} = ${m(pv)} + ${m(r.fixo)} = ${m(c)}`}})}
@@ -195,4 +209,4 @@ function apply(S,type,p){p=p||{};const E=m=>({error:m}),DUP={dup:true};
  return E('Ação desconhecida.')})())}
 /* Impressão digital das regras: servidor e navegador comparam para garantir que rodam o mesmo motor. */
 const rulesHash=sha([docErr,parecer,compara,apply,gross,fee,fmt,autorizado,recalc].map(f=>f.toString()).join('\u0001')+JSON.stringify([J,PERM,COTA_C]));
-return {J,I18N,ESTADOS,PERM,COTA_C,sha,half,gross,fee,compara,fmt,pct,docErr,seed,parecer,comp,ativos,estado,autorizado,apply,verifyChain,nrm,pseu,rulesHash}});
+return {J,I18N,ESTADOS,PERM,COTA_C,sha,half,gross,fee,compara,fmt,pct,docErr,seed,parecer,comp,ativos,estado,autorizado,apply,verifyChain,docTexts,nrm,pseu,setSalt,rulesHash}});
