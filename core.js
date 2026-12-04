@@ -143,9 +143,9 @@ function docTexts(f,x){const k=f.jur,j=J[k],e=f.ev,en=k=='B',d=e?e.date:(en?'[to
   `The reporter states that ${n} (${({Filho:"Son",Filha:"Daughter",Cônjuge:"Spouse",Irmão:"Brother",Irmã:"Sister",Pai:"Father",Mãe:"Mother"})[r] || r}) is the nominated beneficiary of ${f.titular}. Fictional ID ${x?x.doc?'on file':'pending':'pending'}. No real document attached.`,
   `Review record. The reviewer checked that the notice and the proof are consistent and match the registered nomination. This record checks authenticity only; it does not decide validity or authorization.`,
   `The case follows fictional rule ${j.v}: 2 distinct witnesses, ${j.prazo}-day simulated challenge period and human analyst review. Educational simulation.`]
- :[`Comunicação do evento. O titular fictício ${f.titular} é comunicado como falecido em ${d} (evento fictício). Solicitante: ${by}. Fundo: Fundo Glina Global (fictício). Regra: ${j.v}.`,
-  `Comprovação de vínculo. O solicitante declara que ${n} (${r}) é beneficiário(a) indicado(a) por ${f.titular}. ID fictício ${x&&x.doc?'registrado':'pendente'}. Nenhum documento real anexado.`,
-  `Termo de conferência. O conferente verificou que a comunicação e a comprovação são coerentes com a indicação registrada. Este termo atesta apenas a autenticidade; não decide validade da regra nem autorização.`];
+ :[`O titular fictício ${f.titular} é comunicado como falecido em ${d} (evento fictício). Solicitante: ${by}. Fundo: Fundo Glina Global (fictício). Regra: ${j.v}.`,
+  `O solicitante declara que ${n} (${r}) é beneficiário(a) indicado(a) por ${f.titular}. ID fictício ${x&&x.doc?'registrado':'pendente'}. Nenhum documento real anexado.`,
+  `O conferente verificou que a comunicação e a comprovação são coerentes com a indicação registrada. Este termo atesta apenas a autenticidade; não decide validade da regra nem autorização.`];
  return j.docs.map((t,i)=>({t:en?t:(i==2?'Termo de conferência':t),txt:T[i]}))}
 /* Comparativo Portabilidade × Resgate com a conta da penalidade simulada passo a passo. */
 function compara(f,x,lang){const k=f.jur,g=gross(f,x),m=c=>fmt(c,lang);return ['portabilidade','resgate'].map(t=>{const r=J[k].pen[t],pv=half(g*r.bps,BPS_DEN),c=Math.min(g,pv+r.fixo);
