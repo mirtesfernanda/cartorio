@@ -1,6 +1,6 @@
 
 const b=(id,nome,rel,part,doc,email,o)=>Object.assign({id,nome,rel,part,doc,email,st:'pendente',mot:'',ciente:true,ver:[{v:1,at:now(),txt:'Cadastro inicial ('+part+'%)'}]},o||{});
-function seed(){const S={v:3,fams:[
+function seed(){const S={v:4,fams:[
  {id:'almeida',nome:'Família Almeida',jur:'A',titular:'Carlos Almeida',cotas:1000,ev:null,rv:0,bens:[
   b('b1','Marina Almeida','Filha',50,'FA-104520-3','marina@exemplo.com'),
   b('b2','Pedro Almeida','Filho',30,'FA-208371-9','pedro@exemplo.com'),
