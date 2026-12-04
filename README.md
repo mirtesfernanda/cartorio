@@ -1,5 +1,7 @@
 # Cartório Digital de Beneficiários (Hacklab Glina, desafio D-6)
 
+**Demo (sem login):** https://mirtesfernanda.github.io/cartorio/
+
 Aplicação web com frontend em HTML + JavaScript puro e backend em Node.js (sem dependências, sem login, sem instalação para quem testa) que organiza **beneficiários, evidências e decisões de sucessão** em um fluxo auditável, com regras didáticas e revisão humana. A mascote **Lina** (kit Hacklab Glina 2026) guia as telas.
 
 > Duas **jurisdições fictícias (A e B)** são hipóteses do laboratório. Nenhuma regra representa a lei de um país real, e nada aqui é aconselhamento jurídico.
@@ -104,8 +106,8 @@ stateDiagram-v2
 ## Núcleo técnico
 - **SHA-256 próprio (FIPS 180-4)** em `core.js`, validado em `test/core.test.js` contra `crypto.createHash('sha256')`.
 - **Autorização a cada operação:** `Core.PERM` mapeia ação → papéis; o servidor recusa papel indevido (ver referência OWASP). Em produção o papel viria de sessão autenticada.
-- **Atomicidade e idempotência:** `Core.apply` é síncrono, então pedidos simultâneos são serializados. Repetir uma operação já aplicada devolve `{dup:true}` sem novo registro; `p.rv` (versão do caso) detecta conflito otimista.
-- **Trilha:** `hash = SHA-256([i, instante, caso, ator, papel, ação, detalhe, estado anterior, estado novo, versão da regra, hash anterior])`. Atores são pseudônimos (`p-` + 8 hex de SHA-256 do nome normalizado); a trilha não guarda nome, e-mail nem documento.
+- **Atomicidade e idempotência:** `Core.apply` é síncrono, então pedidos simultâneos são serializados. O servidor também aceita `Idempotency-Key`. Repetir uma operação já aplicada devolve `{dup:true}` sem novo registro; `p.rv` (versão do caso) detecta conflito otimista.
+- **Trilha:** `hash = SHA-256([i, instante, caso, ator, papel, ação, detalhe, estado anterior, estado novo, versão da regra, hash anterior])`. Atores são pseudônimos (`p-` + 10 hex de um hash do nome normalizado **com segredo do servidor**, então não dá para confirmar por dicionário que uma pessoa conhecida participou); a trilha não guarda nome, e-mail nem documento.
 - **ID fictício:** `FA-000000-0` / `FB-000000-0`, dígito = Σ(dígito × posição) mod 10. Nenhum documento real é usado.
 - **Impressão das regras:** `Core.rulesHash` é exposta em `GET /api/health`; a interface avisa se navegador e servidor divergirem.
 
@@ -114,7 +116,7 @@ stateDiagram-v2
 |---|---|
 | `GET /api/health` | Estado do serviço e `regras`; com `x-sid`, inclui a cadeia da sessão |
 | `GET /api/state` | Estado da sessão |
-| `POST /api/action` | `saveB`, `revogar`, `verif`, `rev`, `ciente`, `comunicar`, `chk`, `confirmar`, `avancar`, `contestar`, `analisar`, `decidir`, `solicitar`, `executar`, `tamper`, `reset` |
+| `POST /api/action` | Aceita o cabeçalho opcional `Idempotency-Key`: repetir o pedido devolve a resposta original (`replay:true`) sem reaplicar; a mesma chave com outro corpo é recusada. Ações: `saveB`, `revogar`, `verif`, `rev`, `ciente`, `comunicar`, `chk`, `confirmar`, `avancar`, `contestar`, `analisar`, `decidir`, `solicitar`, `executar`, `tamper`, `reset` |
 | `GET /api/audit/verify` | Verifica a cadeia SHA-256 no servidor |
 | `GET /api/receipt/:familia/:beneficiario` | Recibo assinado (centavos) |
 | `POST /api/receipt/verify` | Confere assinatura e presença na trilha |
@@ -122,10 +124,10 @@ stateDiagram-v2
 
 ## Como rodar e testar
 ```
-node server.js    # http://localhost:3000 (Node 18+; sem npm install)
+npm start         # ou: node backend/server.js  →  http://localhost:3000 (Node 18+; sem npm install)
 node --test       # core.test.js e server.test.js
 ```
-Os testes cobrem: SHA-256, ID fictício, fórmula de penalidade, soma ≠ 100%, duplicados, mudança após o início da análise, revogação versionada e idempotente, papéis, cenários A e B (inclusive bloqueio pelo item 4), mesma pessoa não conta duas vezes, contestação e decisão, concorrência (uma execução), trilha sem dados pessoais e adulteração, rotas HTTP, recibo e arquivos estáticos.
+Os testes cobrem: matriz completa papel × ação (acesso permitido e negado), `Idempotency-Key`, pseudônimo com segredo, SHA-256, ID fictício, fórmula de penalidade, soma ≠ 100%, duplicados, mudança após o início da análise, revogação versionada e idempotente, papéis, cenários A e B (inclusive bloqueio pelo item 4), mesma pessoa não conta duas vezes, contestação e decisão, concorrência (uma execução), trilha sem dados pessoais e adulteração, rotas HTTP, recibo e arquivos estáticos.
 
 ## Submissão Hacklab Glina
 **Resumo.** Cartório Digital de Beneficiários: duas famílias fictícias, duas jurisdições fictícias (A e B), decisão explicável com revisão humana, trilha SHA-256 e comparação Portabilidade vs. Resgate com penalidade simulada.
