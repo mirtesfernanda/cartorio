@@ -10,7 +10,8 @@ Aplicação web com frontend em HTML + JavaScript puro e backend em Node.js (sem
 - **Indicação, alteração e revogação versionadas:** cada mudança cria uma versão e exige nova verificação. A família Whitfield já traz uma **revogação de indicação anterior** (b6, v2); o botão **Revogar Indicação** repete o fluxo, realocando a parte.
 - **Beneficiária que não sabia:** Helena Costa (Almeida) foi indicada sem aviso. O Portal mostra a jornada *receber a notícia → identificar o investimento → comprovar vínculo → escolher o próximo passo* e registra a ciência.
 - **Evento sucessório e conferência:** comunicação, documentos textuais fictícios, confirmações independentes, prazo de contestação simulado, contestação e decisão.
-- **Parecer justificado:** separa **autenticidade** do documento, **validade** da regra e **autorização** da operação. Cada pendência cita o item da regra que impede o avanço.
+- **Parecer justificado:** exibe os 3 pilares do guia D-6: **(1) autenticidade do documento** (verificação criptográfica/hash), **(2) validade da regra fictícia** (Jurisdição A ou B, versão e item aplicado) e **(3) autorização da operação** (solicitante, 2 testemunhas distintas e, no caso B, analista). Cada pendência cita o item da regra que impede o avanço. O software organiza evidências e **não substitui decisão judicial ou cartorária real**.
+- **Documentos fictícios do caso:** botão **Ver Documentos Fictícios do Caso** (aba Evento e Portal) mostra os textos de Comunicação do Evento, Comprovação de Vínculo e Termo de Conferência, sem dados reais.
 - **Portabilidade vs. Resgate lado a lado**, com a conta da penalidade simulada.
 - **Segregação de funções:** quem solicita ≠ quem confirma ≠ quem revisa ≠ quem executa, validada no servidor.
 - **Concorrência e idempotência:** pedidos simultâneos são serializados; no máximo uma execução por beneficiário.
@@ -120,7 +121,7 @@ stateDiagram-v2
 | `GET /api/audit/verify` | Verifica a cadeia SHA-256 no servidor |
 | `GET /api/receipt/:familia/:beneficiario` | Recibo assinado (centavos) |
 | `POST /api/receipt/verify` | Confere assinatura e presença na trilha |
-| `GET /assets/lina/lina-*.png` | Cinco poses da Lina (lista fechada) |
+| `GET /assets/lina/lina-*.png` | Seis poses da Lina, inclusive `lina-rosto.png` (lista fechada, `image/png`) |
 
 ## Como rodar e testar
 ```
@@ -133,6 +134,19 @@ Os testes cobrem: matriz completa papel × ação (acesso permitido e negado), `
 **Resumo.** Cartório Digital de Beneficiários: duas famílias fictícias, duas jurisdições fictícias (A e B), decisão explicável com revisão humana, trilha SHA-256 e comparação Portabilidade vs. Resgate com penalidade simulada.
 
 **Teste sem login.** Abra o link público (aba anônima), clique em **Rodar roteiro de demonstração** e acompanhe os bloqueios e as execuções. Manualmente: família Whitfield (Jurisdição B) → Evento sucessório → 2 confirmações → **Encerrar prazo** → tente executar (bloqueio do item 4) → **Aprovar** como analista → executar. Na aba Auditoria use **Verificar Integridade SHA-256** e **Simular Adulteração**. O Portal da Helena mostra a jornada de quem não sabia da indicação.
+
+## O que segue para avaliação humana e o que não foi implementado
+**Segue para avaliação humana (o sistema não decide sozinho):**
+- Revisão de cadastro de beneficiário com ID fictício inválido ou rejeitado.
+- Análise do caso da Jurisdição B (item 4): sem analista humano, a execução permanece bloqueada.
+- Decisão sobre contestação (procedente ou improcedente).
+- Qualquer valor jurídico: o parecer organiza evidências (autenticidade, validade da regra fictícia, autorização) e não substitui decisão judicial ou cartorária real.
+
+**Não foi implementado:**
+- Autenticação real de usuários (papéis simulados), banco com log somente de acréscimo e carimbo de tempo externo.
+- Credenciais verificáveis (W3C VC), verificação de documentos reais e OCR.
+- Notificação real ao beneficiário (e-mail, SMS) e múltiplos servidores.
+- Conflito de leis entre jurisdições (cada família segue uma só regra) e qualquer regra de país real.
 
 **Limitações e o que ficou para avaliação humana.**
 - Sem autenticação: papéis e atores são simulados; o servidor controla o livro (quem o controla, controla a trilha). Produção pediria banco com log somente de acréscimo, perfis autenticados e ancoragem do hash em carimbo de tempo.
