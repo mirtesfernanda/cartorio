@@ -28,5 +28,20 @@
       "frontend/js/startup.js",
       "frontend/html/end.html"
     ]
+  },
+  {
+    "output": "core.js",
+    "sources": [
+      "shared/runtime/open.js",
+      "shared/crypto/sha256.js",
+      "shared/domain/money.js",
+      "shared/domain/jurisdictions.js",
+      "shared/domain/identity.js",
+      "shared/crypto/audit.js",
+      "shared/domain/seed.js",
+      "shared/domain/assessment.js",
+      "shared/domain/actions.js",
+      "shared/runtime/close.js"
+    ]
   }
 ]
