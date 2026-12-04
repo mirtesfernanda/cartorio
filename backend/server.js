@@ -11,10 +11,12 @@ const sign=o=>crypto.createHmac('sha256',secret).update(JSON.stringify(o)).diges
 /* Recibo: valores em centavos inteiros (ver fórmula de penalidade e arredondamento em core.js). Sem dados pessoais além do identificador do beneficiário. */
 function receipt(S,fam,ben){const f=S.fams.find(x=>x.id==fam),x=f&&f.bens.find(y=>y.id==ben),e=f&&f.ev&&f.ev.exit[ben];if(!e)return null;
  const j=Core.J[f.jur],payload={fundo:'Fundo Fictício Glina Global',caso:f.id,jurisdicao:j.nome,regra:j.v,beneficiario:x.id,saida:e.t,brutoCentavos:e.g,penalidadeCentavos:e.pen,liquidoCentavos:e.n,em:e.at,registroN:e.logN,registroHash:e.logHash};return {payload,algoritmo:'HMAC-SHA256',assinatura:sign(payload)}}
-const body=req=>new Promise(r=>{let b='';req.on('data',c=>{b+=c;if(b.length>1e5){b='';req.destroy()}});req.on('end',()=>{try{r(JSON.parse(b||'{}'))}catch(e){r(null)}})});
-const TYPES=[...Object.keys(Core.PERM),'tamper','reset'],MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'},PAGES={'/':'index.html','/index.html':'index.html','/core.js':'core.js'};
-/* Imagens da Lina (mascote da Glina): lista fechada, sem navegação de diretórios. */
-for(const n of ['ola','explicando','comparando','alerta','comemorando'])PAGES['/assets/lina/lina-'+n+'.png']='assets/lina/lina-'+n+'.png';
+const {body}=require('./http/body.js');
+const TYPES=[...Object.keys(Core.PERM),'tamper','reset'];
+const {createStaticCatalog}=require('./config/static.js');
+const {MIME,PAGES}=createStaticCatalog();
+const {serveStatic}=require('./http/static.js');
+const root=path.resolve(__dirname, "..");
 const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),ip=String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||req.socket.remoteAddress,sid=req.headers['x-sid'];
  const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-sid','x-content-type-options':'nosniff'});res.end(JSON.stringify(o))};
  if(req.method=='OPTIONS')return send(204,{});
@@ -29,9 +31,7 @@ const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x')
    return send(200,{ok:a.length==c.length&&crypto.timingSafeEqual(a,c),naTrilha:S.log.some(l=>l.hash==b.payload.registroHash&&l.i==b.payload.registroN)})}
   if(u.pathname=='/api/action'&&req.method=='POST'){const b=await body(req);if(!b||!TYPES.includes(b.type))return send(422,{error:'Ação inválida.'});const r=Core.apply(S,b.type,b.p);if(r.error)return send(422,{error:r.error});dirty=true;return send(200,{state:S,dup:!!r.dup})}
   return send(404,{error:'Rota inexistente.'})}
- const f=PAGES[u.pathname];if(!f){res.writeHead(404);return res.end('Não encontrado')}
- let data;try{data=fs.readFileSync(path.join(require("path").resolve(__dirname, ".."),f))}catch(e){res.writeHead(500);return res.end('Arquivo indisponível')}
- res.writeHead(200,{'content-type':MIME[path.extname(f)],'x-content-type-options':'nosniff','cache-control':f.endsWith('.png')?'public, max-age=86400':'no-cache','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src *"});res.end(data)
+ return serveStatic(u,res,root,MIME,PAGES);
 });
 if(require.main===module){const PORT=process.env.PORT||3000;app.listen(PORT,()=>console.log('Cartório Digital em http://localhost:'+PORT))}
 module.exports={app,receipt};
