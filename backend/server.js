@@ -2,8 +2,9 @@
    Cada pedido de mudança é aplicado de forma síncrona por Core.apply: pedidos simultâneos são serializados (uma decisão consistente, no máximo uma execução). */
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),Core=require("../core.js");
 const FILE=path.join(process.env.DATA_DIR||require("path").resolve(__dirname, ".."),'data.json'),SES=new Map(),hits=new Map();let secret=process.env.SECRET,dirty=false;
-try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));secret=secret||d.secret;for(const[k,v]of Object.entries(d.sessions||{}))if(v&&v.v===3)SES.set(k,v)}catch(e){}
-secret=secret||crypto.randomBytes(32).toString('hex');
+try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));secret=secret||d.secret;for(const[k,v]of Object.entries(d.sessions||{}))if(v&&v.v===4)SES.set(k,v)}catch(e){}
+secret=secret||crypto.randomBytes(32).toString('hex');Core.setSalt(secret);
+const IDEM=new Map();/* Idempotency-Key: repetir o mesmo pedido (mesma sessão e chave) devolve a resposta original, sem reaplicar. */
 setInterval(()=>{if(!dirty)return;dirty=false;try{fs.writeFileSync(FILE,JSON.stringify({secret,sessions:Object.fromEntries(SES)}))}catch(e){}},5000).unref();
 setInterval(()=>{const t=Date.now();for(const[k,v]of hits)if(t-v.t>6e4)hits.delete(k)},6e4).unref();
 const SID=/^[A-Za-z0-9-]{8,64}$/,sess=id=>{let s=SES.get(id);if(!s){if(SES.size>=500)SES.delete(SES.keys().next().value);s=Core.seed();SES.set(id,s)}return s};
@@ -16,7 +17,7 @@ const TYPES=[...Object.keys(Core.PERM),'tamper','reset'],MIME={'.html':'text/htm
 /* Imagens da Lina (mascote da Glina): lista fechada, sem navegação de diretórios. */
 for(const n of ['ola','explicando','comparando','alerta','comemorando'])PAGES['/assets/lina/lina-'+n+'.png']='assets/lina/lina-'+n+'.png';
 const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),ip=String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||req.socket.remoteAddress,sid=req.headers['x-sid'];
- const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-sid','x-content-type-options':'nosniff'});res.end(JSON.stringify(o))};
+ const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-sid,idempotency-key','x-content-type-options':'nosniff'});res.end(JSON.stringify(o))};
  if(req.method=='OPTIONS')return send(204,{});
  if(u.pathname.startsWith('/api/')){const h=hits.get(ip)||{n:0,t:Date.now()};if(Date.now()-h.t>6e4){h.n=0;h.t=Date.now()}if(++h.n>200)return send(429,{error:'Muitas requisições. Aguarde um minuto.'});hits.set(ip,h);
   if(u.pathname=='/api/health'&&!SID.test(sid||''))return send(200,{ok:true,sessoes:SES.size,regras:Core.rulesHash});
@@ -27,7 +28,12 @@ const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x')
   const m=u.pathname.match(/^\/api\/receipt\/([\w-]+)\/([\w-]+)$/);if(m){const r=receipt(S,m[1],m[2]);return r?send(200,r):send(404,{error:'Saída ainda não concluída para este beneficiário.'})}
   if(u.pathname=='/api/receipt/verify'&&req.method=='POST'){const b=await body(req);if(!b||!b.payload||typeof b.payload!='object'||typeof b.assinatura!='string')return send(422,{ok:false,error:'Recibo malformado.'});const a=Buffer.from(sign(b.payload)),c=Buffer.from(b.assinatura);
    return send(200,{ok:a.length==c.length&&crypto.timingSafeEqual(a,c),naTrilha:S.log.some(l=>l.hash==b.payload.registroHash&&l.i==b.payload.registroN)})}
-  if(u.pathname=='/api/action'&&req.method=='POST'){const b=await body(req);if(!b||!TYPES.includes(b.type))return send(422,{error:'Ação inválida.'});const r=Core.apply(S,b.type,b.p);if(r.error)return send(422,{error:r.error});dirty=true;return send(200,{state:S,dup:!!r.dup})}
+  if(u.pathname=='/api/action'&&req.method=='POST'){const b=await body(req);if(!b||!TYPES.includes(b.type))return send(422,{error:'Ação inválida.'});
+   const ik=String(req.headers['idempotency-key']||''),kk=/^[\w-]{8,64}$/.test(ik)?sid+'|'+ik:'';
+   if(kk&&IDEM.has(kk)){const c=IDEM.get(kk);if(c.h!=sign([b.type,b.p||null]))return send(422,{error:'Idempotency-Key reutilizada com outro pedido.'});return send(c.s,{...c.o,replay:true})}
+   const r=Core.apply(S,b.type,b.p),s=r.error?422:200,o=r.error?{error:r.error}:{state:S,dup:!!r.dup};if(!r.error)dirty=true;
+   if(kk){if(IDEM.size>=2000)IDEM.delete(IDEM.keys().next().value);IDEM.set(kk,{s,o:r.error?o:{dup:!!r.dup,state:JSON.parse(JSON.stringify(S))},h:sign([b.type,b.p||null])})}
+   return send(s,o)}
   return send(404,{error:'Rota inexistente.'})}
  const f=PAGES[u.pathname];if(!f){res.writeHead(404);return res.end('Não encontrado')}
  let data;try{data=fs.readFileSync(path.join(require("path").resolve(__dirname, ".."),f))}catch(e){res.writeHead(500);return res.end('Arquivo indisponível')}
