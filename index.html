@@ -66,8 +66,8 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .ring img{display:block;width:88%;height:88%;object-fit:contain;object-position:center}
 @media(min-width:981px){
  .hero:not(.compact)::after{display:none}
- .hero:not(.compact) .ledger{align-self:start;margin-top:calc(min(40vw,500px) + 24px)}
- .hero:not(.compact) .ring{display:flex;align-items:center;justify-content:center;overflow:hidden;position:absolute;z-index:-1;top:clamp(40px,7vw,88px);right:max(var(--pad),calc((100% - 1080px)/2 + var(--pad)));width:min(40vw,500px);aspect-ratio:1;border:4px solid rgba(11,85,214,.85);border-radius:50%}
+ .hero:not(.compact) .ledger{align-self:start;margin-top:calc(100% + 24px)}
+ .hero:not(.compact) .ring{display:flex;align-items:center;justify-content:center;overflow:hidden;position:absolute;z-index:-1;top:clamp(40px,7vw,88px);right:max(var(--pad),calc((100% - 1080px)/2 + var(--pad)));width:calc((min(100%,1080px) - 2*var(--pad) - 40px)*.375);aspect-ratio:1;border:4px solid rgba(11,85,214,.85);border-radius:50%}
 }
 .hero-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center}
 .badge-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px;font-size:13px}
