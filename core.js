@@ -149,7 +149,7 @@ function apply(S,type,p){p=p||{};const E=m=>({error:m}),DUP={dup:true};
  if(p.rv!=null&&+p.rv!==f.rv)return E(`Conflito de versão: o caso mudou (rv ${f.rv}, esperado ${p.rv}). Recarregue e tente de novo.`);
  const x=f.bens.find(y=>y.id==p.id),k=f.jur,j=J[k],e=f.ev,ant=estado(f),st=['negado','concluido'];
  const lg=(action,detail,a,n,ator,pp)=>addLog(S,{caso:f.id,ator,papel:pp||papel,action,detail,ant:a,novo:n,regra:j.v});
- const caso=(action,detail,ator)=>{recalc(f);return lg(action,detail,ant,estado(f),ator)};
+ const caso=(action,detail,ator)=>{recalc(f);lg(action,detail,ant,estado(f),ator);return {}};
  const ator=clip(p.ator,80),ak=ator?pseu(ator):'';
  const done=r=>{if(!r.error&&!r.dup)f.rv++;return r};
  return done((()=>{switch(type){
