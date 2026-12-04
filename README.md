@@ -22,7 +22,7 @@ flowchart LR
   subgraph Navegador
     UI["index.html<br/>(UI + Lina)"] --> CJ["core.js<br/>(motor de regras)"]
   end
-  subgraph Servidor["server.js (Node, sem dependências)"]
+  subgraph Servidor["backend/server.js (Node, sem dependências)"]
     API["API REST<br/>/api/action · /api/state"] --> CS["core.js<br/>(mesmo módulo)"]
     CS --> LOG["Trilha SHA-256<br/>(sem dados pessoais)"]
     API --> REC["Recibo HMAC-SHA256"]
@@ -120,11 +120,32 @@ stateDiagram-v2
 | `POST /api/receipt/verify` | Confere assinatura e presença na trilha |
 | `GET /assets/lina/lina-*.png` | Cinco poses da Lina (lista fechada) |
 
+## Estrutura do repositório
+
+- `frontend/` reúne os fontes editáveis de HTML, CSS e JavaScript da interface.
+- `shared/` reúne os fontes editáveis das regras de negócio e da criptografia compartilhadas pelo navegador e pelo servidor.
+- `backend/` contém a entrada do servidor Node.js, a API e os módulos de leitura de requisições e entrega de arquivos estáticos.
+- `assets/`, `test/` e `docs/` contêm, respectivamente, os recursos visuais, os testes e a documentação.
+- `config/delivery.json` define a ordem de montagem. `scripts/assemble.cjs` monta os artefatos. `render.yaml` e `.github/workflows/ci.yml` configuram a hospedagem e a integração contínua.
+
+`index.html` e `core.js`, na raiz, são artefatos gerados incluídos no repositório. Edite os fontes em `frontend/` ou `shared/` e rode a montagem para atualizar os artefatos. A verificação compara os bytes gerados com os arquivos na raiz sem escrever neles. A CI executa essa mesma verificação antes dos testes.
+
+```sh
+node scripts/assemble.cjs
+node scripts/assemble.cjs --check
+```
+
 ## Como rodar e testar
+
+Na raiz do repositório, use Node.js 18 ou superior. O projeto não requer instalação de dependências.
+
+```sh
+npm start   # http://localhost:3000
+npm test    # executa node --test
 ```
-node server.js    # http://localhost:3000 (Node 18+; sem npm install)
-node --test       # core.test.js e server.test.js
-```
+
+Para iniciar diretamente com Node.js, execute `node backend/server.js`.
+
 Os testes cobrem: SHA-256, ID fictício, fórmula de penalidade, soma ≠ 100%, duplicados, mudança após o início da análise, revogação versionada e idempotente, papéis, cenários A e B (inclusive bloqueio pelo item 4), mesma pessoa não conta duas vezes, contestação e decisão, concorrência (uma execução), trilha sem dados pessoais e adulteração, rotas HTTP, recibo e arquivos estáticos.
 
 ## Submissão Hacklab Glina
