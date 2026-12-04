@@ -140,9 +140,9 @@ function parecer(f,x){const k=f.jur,j=J[k],e=f.ev,D=(e&&e.docs)||{},nc=e?e.conf.
 /* Documentos textuais FICTÍCIOS do caso (sem dados reais: pessoas fictícias, solicitante só como pseudônimo). */
 function docTexts(f,x){const k=f.jur,j=J[k],e=f.ev,en=k=='B',d=e?e.date:(en?'[to be reported]':'[a comunicar]'),by=e?e.byK:(en?'[pending]':'[pendente]'),n=x?x.nome:'—',r=x?x.rel:'—';
  const T=en?[`Notice of succession event. Fictional holder ${f.titular} is reported deceased on ${d} (fictional event). Reported by requester ${by}. Fund: Glina Global Fund (fictional). Rule: ${j.v}.`,
-  `Proof of relationship. The reporter states that ${n} (${r}) is the nominated beneficiary of ${f.titular}. Fictional ID ${x?x.doc?'on file':'pending':'pending'}. No real document attached.`,
+  `The reporter states that ${n} (${({Filho:"Son",Filha:"Daughter",Cônjuge:"Spouse",Irmão:"Brother",Irmã:"Sister",Pai:"Father",Mãe:"Mother"})[r] || r}) is the nominated beneficiary of ${f.titular}. Fictional ID ${x?x.doc?'on file':'pending':'pending'}. No real document attached.`,
   `Review record. The reviewer checked that the notice and the proof are consistent and match the registered nomination. This record checks authenticity only; it does not decide validity or authorization.`,
-  `Compliance statement. The case follows fictional rule ${j.v}: 2 distinct witnesses, ${j.prazo}-day simulated challenge period and human analyst review. Educational simulation.`]
+  `The case follows fictional rule ${j.v}: 2 distinct witnesses, ${j.prazo}-day simulated challenge period and human analyst review. Educational simulation.`]
  :[`Comunicação do evento. O titular fictício ${f.titular} é comunicado como falecido em ${d} (evento fictício). Solicitante: ${by}. Fundo: Fundo Glina Global (fictício). Regra: ${j.v}.`,
   `Comprovação de vínculo. O solicitante declara que ${n} (${r}) é beneficiário(a) indicado(a) por ${f.titular}. ID fictício ${x&&x.doc?'registrado':'pendente'}. Nenhum documento real anexado.`,
   `Termo de conferência. O conferente verificou que a comunicação e a comprovação são coerentes com a indicação registrada. Este termo atesta apenas a autenticidade; não decide validade da regra nem autorização.`];
