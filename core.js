@@ -89,13 +89,16 @@ const now=()=>new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const clip=(s,n)=>String(s==null?'':s).trim().slice(0,n);
 const nrm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 /* Pseudônimo estável do ator: a trilha nunca guarda nome, e-mail nem documento. */
-const pseu=n=>'p-'+sha('d6|'+nrm(n)).slice(0,8);
+/* O pseudônimo usa um segredo (sal) do servidor: sem ele, ninguém confirma por dicionário que uma pessoa conhecida participou do caso. */
+let SALT=(()=>{try{const a=new Uint32Array(4);(globalThis.crypto||require('crypto').webcrypto).getRandomValues(a);return Array.from(a,x=>x.toString(16)).join('')}catch(e){return String(Math.random())+Date.now()}})();
+const setSalt=s=>{if(s)SALT=String(s)};
+const pseu=n=>'p-'+sha('d6|'+SALT+'|'+sha(SALT+'|'+nrm(n))).slice(0,10);
 const hashE=e=>sha(JSON.stringify([e.i,e.at,e.caso,e.ator,e.papel,e.action,e.detail,e.ant,e.novo,e.regra,e.prev]));
 function addLog(S,o){const p=S.log[S.log.length-1],e={i:S.log.length+1,at:new Date().toISOString(),caso:o.caso||'-',ator:o.ator||'sistema',papel:o.papel||'sistema',action:o.action,detail:o.detail||'',ant:o.ant||'-',novo:o.novo||'-',regra:o.regra||'global-1.0',prev:p?p.hash:PAD};e.hash=hashE(e);S.log.push(e);return e}
 function verifyChain(log){let p=PAD;for(const e of log){if(e.prev!=p||hashE(e)!=e.hash)return {ok:false,broken:e.i,count:log.length};p=e.hash}return {ok:true,count:log.length}}
 
 const b=(id,nome,rel,part,doc,email,o)=>Object.assign({id,nome,rel,part,doc,email,st:'pendente',mot:'',ciente:true,ver:[{v:1,at:now(),txt:'Cadastro inicial ('+part+'%)'}]},o||{});
-function seed(){const S={v:3,fams:[
+function seed(){const S={v:4,fams:[
  {id:'almeida',nome:'Família Almeida',jur:'A',titular:'Carlos Almeida',cotas:1000,ev:null,rv:0,bens:[
   b('b1','Marina Almeida','Filha',50,'FA-104520-3','marina@exemplo.com'),
   b('b2','Pedro Almeida','Filho',30,'FA-208371-9','pedro@exemplo.com'),
@@ -195,4 +198,4 @@ function apply(S,type,p){p=p||{};const E=m=>({error:m}),DUP={dup:true};
  return E('Ação desconhecida.')})())}
 /* Impressão digital das regras: servidor e navegador comparam para garantir que rodam o mesmo motor. */
 const rulesHash=sha([docErr,parecer,compara,apply,gross,fee,fmt,autorizado,recalc].map(f=>f.toString()).join('\u0001')+JSON.stringify([J,PERM,COTA_C]));
-return {J,I18N,ESTADOS,PERM,COTA_C,sha,half,gross,fee,compara,fmt,pct,docErr,seed,parecer,comp,ativos,estado,autorizado,apply,verifyChain,nrm,pseu,rulesHash}});
+return {J,I18N,ESTADOS,PERM,COTA_C,sha,half,gross,fee,compara,fmt,pct,docErr,seed,parecer,comp,ativos,estado,autorizado,apply,verifyChain,nrm,pseu,setSalt,rulesHash}});
