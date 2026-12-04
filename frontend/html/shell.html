@@ -1,0 +1,34 @@
+</style></head><body>
+<a class="skip" href="#app">Ir para o conteúdo</a>
+<header class="top"><div class="w bar">
+ <a class="brand" href="#" onclick="T('fam');return false"><span class="mk" aria-hidden="true">CD</span><span>Cartório Digital<small>Fundo Glina Global (fictício)</small></span></a>
+ <nav aria-label="Seções">
+  <button data-t="fam" onclick="T('fam')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Beneficiários</button>
+  <button data-t="ev" onclick="T('ev')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Evento sucessório</button>
+  <button data-t="por" aria-label="Portal do beneficiário" onclick="T('por')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Portal</button>
+  <button data-t="aud" onclick="T('aud')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Auditoria</button>
+ </nav>
+ <span class="pill" id="modo" role="status"></span></div></header>
+
+<section class="hero" id="hero"><div class="ring"><img src="assets/lina/lina-rosto.png" alt="Lina, mascote da Glina, sorrindo" width="720" height="720" decoding="async"></div><div class="w hero-in"><div class="hero-tx">
+ <p class="badge-row"><span class="badge"><i class="dot ok"></i>Demo aberta, sem login</span><span class="badge-m">Hacklab Glina · desafio D-6</span></p>
+ <h1 class="wm">Cartório <span>Digital</span></h1>
+ <p class="tag" id="tag"></p>
+ <ul class="facts"><li>2 jurisdições fictícias</li><li>Trilha SHA-256</li><li>Recibo assinado</li><li>Dados fictícios</li></ul>
+ <div class="say"><img class="lina" src="assets/lina/lina-ola.png" alt="Lina, mascote da Glina, acenando" width="420" height="845" decoding="async"><div class="bub"><b>Oi, eu sou a Lina!</b>Vou guiar você: indicar beneficiários, comprovar vínculo e escolher a saída. Tudo fictício e sem login.</div></div>
+ <div class="cta"><button class="big" onclick="T('ev')">Iniciar evento sucessório</button><button class="big ol" onclick="T('aud')">Ver trilha de auditoria</button><button class="big ol" onclick="demo()">Rodar roteiro de demonstração</button></div>
+ <div class="sb"><input id="q" type="search" aria-label="Buscar beneficiário" placeholder="Buscar por nome, parentesco ou país" oninput="U.q=this.value;U.tab='fam';R()"></div>
+ <div class="stats" id="stats"></div>
+ <div class="chs" id="chips" role="group" aria-label="Família"></div>
+</div><aside class="ledger" id="ledger" aria-label="Últimos registros da trilha"></aside></div></section>
+
+<main class="w" id="app"></main>
+
+<footer class="ft"><div class="w ft-in">
+ <div><a class="brand" href="#" onclick="T('fam');return false"><span class="mk" aria-hidden="true">CD</span><span>Cartório Digital</span></a>
+  <p>Hacklab Glina, desafio D-6. Jurisdições A e B, regras e penalidades fictícias e simplificadas; não constituem aconselhamento jurídico.</p><p>1 cota = GL$ 10,00 (moeda fictícia) · Mascote: Lina, kit Hacklab Glina 2026</p></div>
+ <div class="ft-l"><b>Navegar</b><button onclick="T('fam')">Beneficiários</button><button onclick="T('ev')">Evento sucessório</button><button onclick="T('por')">Portal do beneficiário</button><button onclick="T('aud')">Auditoria</button></div>
+ <div><button class="sec" onclick="reset()">Restaurar demo</button></div>
+</div></footer>
+<div id="toast" role="alert" aria-live="assertive"></div>
+<script src="core.js"></script>

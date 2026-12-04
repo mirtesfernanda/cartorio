@@ -1,0 +1,32 @@
+[
+  {
+    "output": "index.html",
+    "sources": [
+      "frontend/html/head.html",
+      "frontend/styles/base.css",
+      "frontend/styles/layout.css",
+      "frontend/styles/sections.css",
+      "frontend/styles/components.css",
+      "frontend/styles/responsive.css",
+      "frontend/html/shell.html",
+      "frontend/html/config-script-open.html",
+      "frontend/js/api/config.js",
+      "frontend/html/main-script-open.html",
+      "frontend/js/state/view-state.js",
+      "frontend/js/ui/interactions.js",
+      "frontend/js/ui/components.js",
+      "frontend/js/ui/overview.js",
+      "frontend/js/ui/beneficiaries.js",
+      "frontend/js/ui/succession.js",
+      "frontend/js/ui/portal.js",
+      "frontend/js/ui/audit.js",
+      "frontend/js/ui/render.js",
+      "frontend/js/demo.js",
+      "frontend/js/api/client.js",
+      "frontend/js/state/actions.js",
+      "frontend/js/handlers.js",
+      "frontend/js/startup.js",
+      "frontend/html/end.html"
+    ]
+  }
+]
