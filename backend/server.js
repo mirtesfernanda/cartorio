@@ -15,7 +15,7 @@ function receipt(S,fam,ben){const f=S.fams.find(x=>x.id==fam),x=f&&f.bens.find(y
 const body=req=>new Promise(r=>{let b='';req.on('data',c=>{b+=c;if(b.length>1e5){b='';req.destroy()}});req.on('end',()=>{try{r(JSON.parse(b||'{}'))}catch(e){r(null)}})});
 const TYPES=[...Object.keys(Core.PERM),'tamper','reset'],MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'},PAGES={'/':'index.html','/index.html':'index.html','/core.js':'core.js'};
 /* Imagens da Lina (mascote da Glina): lista fechada, sem navegação de diretórios. */
-for(const n of ['ola','explicando','comparando','alerta','comemorando'])PAGES['/assets/lina/lina-'+n+'.png']='assets/lina/lina-'+n+'.png';
+for(const n of ['ola','explicando','comparando','alerta','comemorando','rosto'])PAGES['/assets/lina/lina-'+n+'.png']='assets/lina/lina-'+n+'.png';
 const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),ip=String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||req.socket.remoteAddress,sid=req.headers['x-sid'];
  const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-sid,idempotency-key','x-content-type-options':'nosniff'});res.end(JSON.stringify(o))};
  if(req.method=='OPTIONS')return send(204,{});
