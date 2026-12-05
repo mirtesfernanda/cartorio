@@ -360,6 +360,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const gl=(c,l)=>Core.fmt(c,l);
 let S,U={pb:null,sf:'all',q:'',tab:'fam',fam:'almeida',edit:null,hist:null,rev:null,msg:''};
 const F=()=>S.fams.find(f=>f.id===U.fam),save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+const linaExplanations = new Map();
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function T(t){U.tab=t;U.msg='';R();window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}
 function selF(id){U.fam=id;U.edit=U.hist=U.rev=null;R()}
@@ -422,6 +424,18 @@ return `<section class="pn ctl"><div class="rs">${lina(img)}<div><div class="jt"
 ${E.cont?`<p class="mot">Contestação aberta (${E.cont.k}): ${esc(E.cont.motivo)}</p><div class="acts" style="justify-content:flex-start"><button onclick="decidir(1)">Improcedente</button><button class="sec" onclick="decidir(0)">Procedente</button></div>`:`<input id="ctn" autocomplete="off" aria-label="Quem contesta" placeholder="Quem contesta" ${fin||E.dias>=j.prazo?'disabled':''}><input id="ctm" autocomplete="off" aria-label="Motivo da contestação" placeholder="Motivo" ${fin||E.dias>=j.prazo?'disabled':''}><button class="sec" ${fin||E.dias>=j.prazo?'disabled':''} onclick="contestar()">Abrir contestação</button>`}</div>
 ${j.analista?`<div><h4>Revisão de analista humano</h4><small>${E.anal?`${E.anal.ok?'aprovada':'reprovada'} por ${E.anal.k}`:'pendente (item 4 da Regra B)'}</small><div class="acts" style="justify-content:flex-start;margin-top:10px"><button ${lock?'disabled':''} onclick="analisar(1)">Aprovar</button><button class="sec" ${lock?'disabled':''} onclick="analisar(0)">Reprovar</button></div></div>`:`<div><h4>Revisão de analista</h4><small>Não exigida na ${j.nome}.</small></div>`}</div></section>`}
 
+function linaAssessment(f, x) {
+  if (MODE !== 'servidor') return '';
+  const result = linaExplanations.get(`${f.id}/${x.id}`);
+  const pending = !!result?.pending;
+  return `<form onsubmit="event.preventDefault(); explicarLina(this)" data-family="${esc(f.id)}" data-beneficiary="${esc(x.id)}">
+    <label>Código da demonstração<input name="demoCode" type="password" autocomplete="off" maxlength="256" required></label>
+    <button class="sec" type="submit" ${pending ? 'disabled' : ''}>Explicar com Lina</button>
+    <p class="m">Explicação consultiva de IA. O parecer acima orienta a decisão.</p>
+    <p class="m" role="status" aria-live="polite">${esc(result?.message || '')}</p>
+  </form>`;
+}
+
 /* Card de Parecer Justificado: autenticidade × validade da regra × autorização da operação */
 function parCard(f,x){const E=f.ev,p=parecer(f,x),ex=E.exit[x.id],rq=E.req[x.id],j=p.j,rc=j.docs.filter(d=>E.docs[x.id+'|'+d]).length,fin=['negado','concluido'].includes(E.st)&&!ex;
 const badge=ex?bd('Executado','ok'):p.apto&&rq?bd('Apto à execução','ok'):bd('Pendente','wa');
@@ -429,7 +443,7 @@ const out=ex?`<div class="res okr rs">${lina('comemorando')}<div><b class="ok">E
 :p.bloq.length?`<div class="res bq rs">${lina('alerta')}<div><b class="bad">Execução bloqueada. Itens que impedem:</b><ul>${p.bloq.map(t=>`<li>${esc(t)}`).join('')}</ul>${rq?`Solicitação do beneficiário: ${rq.t}.`:'Aguardando a escolha do beneficiário no Portal.'}${rq?`<div class="acts"><button disabled>Executar como operador</button></div>`:''}</div></div>`
 :`<div class="res ap"><b>Apto.</b> ${rq?`Solicitação do beneficiário: ${rq.t}. Um operador independente executa.`:'Aguardando a escolha do beneficiário no Portal.'}${rq?`<div class="acts"><button onclick="exec('${x.id}')">Executar como operador</button></div>`:''}</div>`;
 return `<article class="pn"><div class="ph">${av(x,f.jur)}<div><h3>${esc(x.nome)}</h3><p class="m">${x.part}% das cotas · ${j.nome}</p></div>${badge}${stTag(x)}</div>
-<div class="par-g"><div><h4>Parecer justificado</h4><ul class="axes">${p.just.map(t=>`<li>${t}</li>`).join('')}</ul><ol class="it">${p.itens.map(i=>`<li class="${i.ok?'ok':'no'}"><b>Item ${i.n}</b> ${i.t}<span>${esc(i.txt)}</span></li>`).join('')}</ol></div>
+<div class="par-g"><div><h4>Parecer justificado</h4><ul class="axes">${p.just.map(t=>`<li>${t}</li>`).join('')}</ul><ol class="it">${p.itens.map(i=>`<li class="${i.ok?'ok':'no'}"><b>Item ${i.n}</b> ${i.t}<span>${esc(i.txt)}</span></li>`).join('')}</ol>${linaAssessment(f,x)}</div>
 <div class="dk"><h4>Documentos exigidos<small>${rc}/${j.docs.length} recebidos</small></h4><div class="dl">${j.docs.map((d,i)=>`<label><input type="checkbox" ${E.docs[x.id+'|'+d]?'checked':''} ${ex||fin?'disabled':''} onchange="chk('${x.id}',${i},this.checked)">${d}</label>`).join('')}</div></div></div>
 ${vs(f,x,'pt',rq&&rq.t)}${out}</article>`}
 
@@ -459,9 +473,35 @@ function verDocs(id){const f=F(),A=ativos(f),x=A.find(y=>y.id==id)||A[0],en=f.ju
 $('#ddc').innerHTML=`<h3>${en?'Fictional case documents':'Documentos fictícios do caso'}</h3><p class="m">${esc(f.titular)} · ${esc(J[f.jur].nome)} · ${esc(x.nome)}</p>`+Core.docTexts(f,x).map(t=>`<article><b>${esc(t.t)}</b>${esc(t.txt)}</article>`).join('')+`<p class="m">${en?'Educational simulation: no real data, and not legal advice.':'Simulação didática: nenhum dado real e nenhum aconselhamento jurídico.'}</p>`;
 if(d.showModal)d.showModal();else d.setAttribute('open','')}
 const fdt=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})};
+const auditAnchors = new Map();
+
+function anchorMessage(result) {
+  if (!result?.txHash) return esc(result?.message || '');
+  const hash = esc(result.txHash);
+  return `Transação confirmada: <span class="hash">${hash}</span>
+    <a href="https://sepolia.etherscan.io/tx/${hash}" target="_blank" rel="noopener noreferrer">Ver no Etherscan da Sepolia</a>`;
+}
+
+function anchorControl(entry, intact) {
+  if (MODE !== 'servidor' || !intact || entry.action !== 'EXECUÇÃO') return '';
+  const family = S.fams.find(item => item.id === entry.caso);
+  const beneficiary = family?.bens.find(item => {
+    const execution = family.ev?.exit[item.id];
+    return execution?.logN === entry.i && execution.logHash === entry.hash;
+  });
+  if (!beneficiary) return '';
+  const result = auditAnchors.get(entry.hash);
+  return `<form onsubmit="event.preventDefault(); registrarNaBlockchain(this)"
+      data-anchor-digest="${esc(entry.hash)}" data-family="${esc(family.id)}" data-beneficiary="${esc(beneficiary.id)}">
+    <label>Código da demonstração<input name="demoCode" type="password" autocomplete="off" maxlength="256" required></label>
+    <button class="sec" type="submit" ${result?.pending || result?.txHash ? 'disabled' : ''}>Registrar na blockchain</button>
+    <p class="m" role="status">${anchorMessage(result)}</p>
+  </form>`;
+}
+
 function vAud(){const c=Core.verifyChain(S.log),hd=S.log.length?S.log[S.log.length-1].hash:'';
 return `<section class="au"><div class="rs">${lina(c.ok?'explicando':'alerta')}<div><h2>Verifique a integridade do livro</h2><p>Cada registro guarda caso, ator/papel, ação, instante, estado anterior/novo e versão da regra, encadeados por SHA-256. Alterar uma linha quebra a cadeia e a verificação aponta o ponto exato. Atores aparecem como pseudônimo: nenhum nome, e-mail ou documento entra no livro.</p></div></div><p>Operador do livro (identificador informativo):<br><span class="hash">${OPERADOR}</span></p><p>Cabeça da cadeia (SHA-256):<br><span class="hash">${hd}</span></p><div class="acts"><button onclick="chkLog()">Verificar Integridade SHA-256</button><button class="sec" onclick="tamper()">Simular Adulteração</button></div><div id="msg" role="status" aria-live="polite">${U.msg?`<b class="${U.msg[0]=='✓'?'ok':'bad'}">${U.msg}</b>`:''}</div>
-${MODE=='servidor'?`<h4>Verificador de recibo assinado</h4><textarea id="rj" rows="4" class="hash" aria-label="JSON do recibo" placeholder="Cole o JSON do recibo baixado após uma execução"></textarea><button class="sec" onclick="vRec()">Verificar recibo</button>`:''}</section><div class="lh"><h2>Registros</h2><p class="m">${S.log.length} no livro, do mais recente ao mais antigo</p></div><div class="tl">${S.log.map(e=>{const x=/ADULTERADO/.test(e.detail);return `<div class="ev ${x?'x':''}"><div class="top2">${bd(esc(e.action),x?'ba':'in')}<b>#${e.i}</b><span class="m">${esc(fdt(e.at))}</span></div>${esc(e.detail)}<p class="m" style="margin-top:4px">caso <b>${esc(e.caso)}</b> · ${esc(e.ator)} / ${esc(e.papel)} · ${esc(e.ant)} → ${esc(e.novo)} · regra ${esc(e.regra)}</p><details><summary class="m">hash ${e.hash.slice(0,16)}…</summary><span class="hash">${e.hash}<br>anterior ${e.prev}</span></details></div>`}).reverse().join('')}</div>`}
+${MODE=='servidor'?`<h4>Verificador de recibo assinado</h4><textarea id="rj" rows="4" class="hash" aria-label="JSON do recibo" placeholder="Cole o JSON do recibo baixado após uma execução"></textarea><button class="sec" onclick="vRec()">Verificar recibo</button>`:''}</section><div class="lh"><h2>Registros</h2><p class="m">${S.log.length} no livro, do mais recente ao mais antigo</p></div><div class="tl">${S.log.map(e=>{const x=/ADULTERADO/.test(e.detail);return `<div class="ev ${x?'x':''}"><div class="top2">${bd(esc(e.action),x?'ba':'in')}<b>#${e.i}</b><span class="m">${esc(fdt(e.at))}</span></div>${esc(e.detail)}<p class="m" style="margin-top:4px">caso <b>${esc(e.caso)}</b> · ${esc(e.ator)} / ${esc(e.papel)} · ${esc(e.ant)} → ${esc(e.novo)} · regra ${esc(e.regra)}</p><details><summary class="m">hash ${e.hash.slice(0,16)}…</summary><span class="hash">${e.hash}<br>anterior ${e.prev}</span></details>${anchorControl(e,c.ok)}</div>`}).reverse().join('')}</div>`}
 const modo=()=>$('#modo').innerHTML=WAKE?'<span class="dot wa"></span>Acordando servidor...':MODE=='servidor'?'<span class="dot ok"></span>Servidor<span class="xs"> conectado</span>':'<span class="dot wa"></span>Modo local';
 function R(){modo();
 $('#hero').classList.toggle('compact',U.tab!='fam');$('#tag').innerHTML=TAGS[U.tab];$('#chips').innerHTML=U.tab=='aud'?'':chips();$('#stats').innerHTML=stats();$('#ledger').innerHTML=ledger();
@@ -496,8 +536,8 @@ U.tab='aud';await chkLog();toast('Roteiro concluído. Baixe os recibos na aba Po
 let MODE='local',WAKE=0;
 const SID=(()=>{const g=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,()=>(Math.random()*16|0).toString(16));try{let v=localStorage.getItem('sid');if(!v){v=g();localStorage.setItem('sid',v)}return v}catch(e){return g()}})();
 async function api(path,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);let w=0;const wk=setTimeout(()=>{w=WAKE=1;modo();toast('Acordando servidor... pode levar até 1 minuto.',1)},2500);
-try{const r=await fetch(window.API_BASE+path,{...o,signal:c.signal,headers:{'content-type':'application/json','x-sid':SID}});return {ok:r.ok,d:await r.json()}}finally{clearTimeout(t);clearTimeout(wk);if(w){WAKE=0;modo();untoast()}}}
-async function act(type,p){if(MODE=='servidor'){try{const r=await api('/api/action',{method:'POST',body:JSON.stringify({type,p})});if(!r.ok&&r.d.error){toast(r.d.error);return false}if(r.d.state){S=r.d.state;return true}}catch(e){MODE='local';modo();toast('Servidor indisponível. Continuando em modo local com o mesmo motor de regras.')}}
+try{const r=await fetch(window.API_BASE+path,{...o,signal:c.signal,headers:{'content-type':'application/json','x-sid':SID,...o.headers}});return {ok:r.ok,d:await r.json()}}finally{clearTimeout(t);clearTimeout(wk);if(w){WAKE=0;modo();untoast()}}}
+async function act(type,p){linaExplanations.clear();if(MODE=='servidor'){try{const r=await api('/api/action',{method:'POST',body:JSON.stringify({type,p})});if(!r.ok&&r.d.error){toast(r.d.error);return false}if(r.d.state){S=r.d.state;return true}}catch(e){MODE='local';modo();toast('Servidor indisponível. Continuando em modo local com o mesmo motor de regras.')}}
 const x=Core.apply(S,type,p);if(x.error){toast(x.error);return false}save();return true}
 const go=async(type,p,fn)=>{const ok=await act(type,{fam:U.fam,...p});if(ok&&fn)fn();R();return ok};
 const saveB=()=>go('saveB',{id:U.edit,v:{nome:$('#fn').value.trim(),rel:$('#fr').value.trim(),part:+$('#fp').value,doc:$('#fd').value.trim(),email:$('#fe').value.trim()}},()=>{U.edit=null});
@@ -513,6 +553,109 @@ async function chkLog(){const l=Core.verifyChain(S.log);let m=l.ok?`✓ Navegado
 if(MODE=='servidor'){try{const r=await api('/api/audit/verify');m+=r.d.ok?` ✓ Servidor: ${r.d.count} registros íntegros.`:` ✗ Servidor: cadeia quebrada no registro #${r.d.broken}.`}catch(e){}}U.msg=m;R()}
 async function recibo(id){try{const r=await api(`/api/receipt/${U.fam}/${id}`);if(!r.ok)return toast(r.d.error||'Falha ao gerar recibo.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r.d,null,2)],{type:'application/json'}));a.download=`recibo-${id}.json`;a.click()}catch(e){toast('Não foi possível gerar o recibo: servidor indisponível.')}}
 async function vRec(){let j;try{j=JSON.parse($('#rj').value)}catch(e){U.msg='✗ JSON inválido.';return R()}let r;try{r=await api('/api/receipt/verify',{method:'POST',body:JSON.stringify(j)})}catch(e){return toast('Servidor indisponível para verificar o recibo.')}U.msg=r.d.ok?(r.d.naTrilha?'✓ Recibo autêntico: assinatura válida e registro presente na trilha.':'✗ Assinatura válida, mas o registro não está na trilha desta sessão.'):'✗ '+(r.d.error||'Recibo adulterado ou inválido.');R()}
+
+async function explicarLina(form) {
+  if (MODE !== 'servidor') return;
+  const { family: familyId, beneficiary: beneficiaryId } = form.dataset;
+  const key = `${familyId}/${beneficiaryId}`;
+  if (linaExplanations.get(key)?.pending) return;
+
+  const input = form.elements.demoCode;
+  const credential = input.value.trim();
+  input.value = '';
+  const status = form.querySelector('[role="status"]');
+  if (!credential || navigator.onLine === false) {
+    status.textContent = credential ? 'Sem conexão. O parecer continua disponível.' : 'Informe o código da demonstração.';
+    return;
+  }
+
+  const result = { pending: true, message: 'Lina está preparando a explicação…' };
+  const snapshot = S;
+  linaExplanations.set(key, result);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = result.message;
+
+  let message;
+  try {
+    const { ok, d } = await api('/api/assessment/explain', {
+      method: 'POST',
+      headers: { 'x-demo-code': credential },
+      body: JSON.stringify({ familyId, beneficiaryId }),
+    });
+    if (ok && typeof d.summary === 'string') message = d.summary;
+    else if (d.error === 'access_denied') message = 'Código da demonstração inválido.';
+    else if (d.error === 'rate_limited') message = 'Limite de explicações atingido. Tente novamente em instantes.';
+    else message = 'Lina está indisponível agora. Consulte o parecer acima.';
+  } catch {
+    message = 'Não foi possível conectar à Lina. Consulte o parecer acima.';
+  }
+
+  if (MODE !== 'servidor' || S !== snapshot || linaExplanations.get(key) !== result) {
+    if (linaExplanations.get(key) === result) linaExplanations.delete(key);
+    return;
+  }
+  result.pending = false;
+  result.message = message;
+  const current = [...document.querySelectorAll('form[data-beneficiary]')].find(
+    element => element.dataset.family === familyId && element.dataset.beneficiary === beneficiaryId,
+  );
+  if (current) {
+    current.querySelector('button[type="submit"]').disabled = false;
+    current.querySelector('[role="status"]').textContent = message;
+  }
+}
+
+async function registrarNaBlockchain(form) {
+  if (MODE !== 'servidor') return;
+  const { anchorDigest, family: familyId, beneficiary: beneficiaryId } = form.dataset;
+  const existing = auditAnchors.get(anchorDigest);
+  if (existing?.pending || existing?.txHash) return;
+  const input = form.elements.demoCode;
+  const credential = input.value.trim();
+  input.value = '';
+  if (!credential || navigator.onLine === false) {
+    form.querySelector('[role="status"]').textContent = credential
+      ? 'Sem conexão. A verificação local continua disponível.'
+      : 'Informe o código da demonstração.';
+    return;
+  }
+
+  const result = { pending: true, message: 'Aguardando confirmação na Sepolia…' };
+  auditAnchors.set(anchorDigest, result);
+  form.querySelector('button').disabled = true;
+  form.querySelector('[role="status"]').textContent = result.message;
+  try {
+    const { ok, d } = await api('/api/audit/anchors', {
+      method: 'POST',
+      headers: { 'x-demo-code': credential },
+      body: JSON.stringify({ familyId, beneficiaryId }),
+    });
+    if (ok && d.status === 'confirmed' && d.digest === `0x${anchorDigest}` && /^0x[0-9a-f]{64}$/i.test(d.txHash)) {
+      result.txHash = d.txHash;
+    } else {
+      const messages = {
+        access_denied: 'Código da demonstração inválido.',
+        anchor_busy: 'Outra transação está em andamento. Aguarde alguns instantes.',
+        anchor_rate_limited: 'Limite de registros atingido. Tente novamente em instantes.',
+        anchor_unconfirmed: 'A transação ainda não foi confirmada. Aguarde antes de tentar novamente.',
+        execution_not_anchorable: 'A execução não pôde ser validada no livro.',
+      };
+      result.message = messages[d.error] || 'Não foi possível confirmar o registro na blockchain.';
+    }
+  } catch {
+    result.message = 'Não foi possível conectar ao servidor.';
+  } finally {
+    result.pending = false;
+    const current = [...document.querySelectorAll('form[data-anchor-digest]')].find(
+      element => element.dataset.anchorDigest === anchorDigest,
+    );
+    if (current) {
+      current.querySelector('button').disabled = !!result.txHash;
+      current.querySelector('[role="status"]').innerHTML = anchorMessage(result);
+    }
+  }
+}
 (async()=>{try{const hl=await api('/api/health');if(hl.ok&&hl.d.regras&&hl.d.regras!==Core.rulesHash)toast('O motor de regras deste navegador difere do servidor. Recarregue com Ctrl+F5.',1);const r=await api('/api/state');if(r.ok&&r.d.state){S=r.d.state;MODE='servidor'}}catch(e){}
 if(!S){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||S.v!==3||!S.fams)S=Core.seed()}R()})();
 </script></body></html>
