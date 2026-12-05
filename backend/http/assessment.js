@@ -53,7 +53,7 @@ function factsFor(family, beneficiary) {
   };
 }
 
-async function explain(req, send, sid, sessionsById) {
+async function explain(req, send, sid, getSession) {
   const demoCode = process.env.DEMO_INTEGRATION_CODE?.trim();
   if (!demoCode || !configuredModel()) return send(503, { error: 'ai_unavailable' });
   if (!authorized(req.headers['x-demo-code'], demoCode)) return send(403, { error: 'access_denied' });
@@ -65,7 +65,7 @@ async function explain(req, send, sid, sessionsById) {
     return send(400, { error: 'invalid_input' });
   }
 
-  const family = sessionsById.get(sid)?.fams.find(item => item.id === input.familyId);
+  const family = (await getSession())?.fams.find(item => item.id === input.familyId);
   const beneficiary = family?.bens.find(item => item.id === input.beneficiaryId && item.st !== 'revogado');
   if (!beneficiary) return send(404, { error: 'assessment_not_found' });
   if (!family.ev) return send(409, { error: 'event_required' });

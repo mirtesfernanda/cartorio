@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/assemble.cjs --check && mkdir -p .vercel-public && cp -R index.html core.js assets .vercel-public/",
+  "outputDirectory": ".vercel-public",
+  "functions": {
+    "api/dispatch.js": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/dispatch?route=:path*" }
+  ]
+}

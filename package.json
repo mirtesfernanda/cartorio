@@ -13,5 +13,8 @@
   "main": "backend/server.js",
   "dependencies": {
     "viem": "2.58.10"
+  },
+  "optionalDependencies": {
+    "@vercel/blob": "2.9.0"
   }
 }
