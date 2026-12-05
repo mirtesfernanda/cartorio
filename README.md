@@ -170,3 +170,9 @@ Fundo, famílias, beneficiários, IDs, e-mails, jurisdições, regras e penalida
 
 ## Declaração de uso de IA
 O código, a estrutura e os textos deste projeto foram gerados com apoio do Claude (Anthropic) e revisados pela autora, que é responsável pelo conteúdo submetido. Ajuste este texto se a sua participação for diferente.
+
+### Explicar com Lina
+
+No modo servidor, abra o parecer de um evento sucessório e use **Explicar com Lina**. A explicação é consultiva e usa apenas os estados e itens do parecer. O fluxo sucessório continua disponível quando a IA está indisponível.
+
+Configure `GEMINI_API_KEY`, `GEMINI_MODEL` (um identificador de modelo disponível para a chave) e `DEMO_INTEGRATION_CODE` nas variáveis do processo Node ou no painel do serviço hospedado. O apresentador informa o código no formulário. As credenciais do Gemini ficam no servidor. O modo estático mantém o parecer determinístico.

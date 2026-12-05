@@ -4,3 +4,5 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const gl=(c,l)=>Core.fmt(c,l);
 let S,U={pb:null,sf:'all',q:'',tab:'fam',fam:'almeida',edit:null,hist:null,rev:null,msg:''};
 const F=()=>S.fams.find(f=>f.id===U.fam),save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+const linaExplanations = new Map();

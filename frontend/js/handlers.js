@@ -11,3 +11,55 @@ async function chkLog(){const l=Core.verifyChain(S.log);let m=l.ok?`✓ Navegado
 if(MODE=='servidor'){try{const r=await api('/api/audit/verify');m+=r.d.ok?` ✓ Servidor: ${r.d.count} registros íntegros.`:` ✗ Servidor: cadeia quebrada no registro #${r.d.broken}.`}catch(e){}}U.msg=m;R()}
 async function recibo(id){try{const r=await api(`/api/receipt/${U.fam}/${id}`);if(!r.ok)return toast(r.d.error||'Falha ao gerar recibo.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r.d,null,2)],{type:'application/json'}));a.download=`recibo-${id}.json`;a.click()}catch(e){toast('Não foi possível gerar o recibo: servidor indisponível.')}}
 async function vRec(){let j;try{j=JSON.parse($('#rj').value)}catch(e){U.msg='✗ JSON inválido.';return R()}let r;try{r=await api('/api/receipt/verify',{method:'POST',body:JSON.stringify(j)})}catch(e){return toast('Servidor indisponível para verificar o recibo.')}U.msg=r.d.ok?(r.d.naTrilha?'✓ Recibo autêntico: assinatura válida e registro presente na trilha.':'✗ Assinatura válida, mas o registro não está na trilha desta sessão.'):'✗ '+(r.d.error||'Recibo adulterado ou inválido.');R()}
+
+async function explicarLina(form) {
+  if (MODE !== 'servidor') return;
+  const { family: familyId, beneficiary: beneficiaryId } = form.dataset;
+  const key = `${familyId}/${beneficiaryId}`;
+  if (linaExplanations.get(key)?.pending) return;
+
+  const input = form.elements.demoCode;
+  const credential = input.value.trim();
+  input.value = '';
+  const status = form.querySelector('[role="status"]');
+  if (!credential || navigator.onLine === false) {
+    status.textContent = credential ? 'Sem conexão. O parecer continua disponível.' : 'Informe o código da demonstração.';
+    return;
+  }
+
+  const result = { pending: true, message: 'Lina está preparando a explicação…' };
+  const snapshot = S;
+  linaExplanations.set(key, result);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = result.message;
+
+  let message;
+  try {
+    const { ok, d } = await api('/api/assessment/explain', {
+      method: 'POST',
+      headers: { 'x-demo-code': credential },
+      body: JSON.stringify({ familyId, beneficiaryId }),
+    });
+    if (ok && typeof d.summary === 'string') message = d.summary;
+    else if (d.error === 'access_denied') message = 'Código da demonstração inválido.';
+    else if (d.error === 'rate_limited') message = 'Limite de explicações atingido. Tente novamente em instantes.';
+    else message = 'Lina está indisponível agora. Consulte o parecer acima.';
+  } catch {
+    message = 'Não foi possível conectar à Lina. Consulte o parecer acima.';
+  }
+
+  if (MODE !== 'servidor' || S !== snapshot || linaExplanations.get(key) !== result) {
+    if (linaExplanations.get(key) === result) linaExplanations.delete(key);
+    return;
+  }
+  result.pending = false;
+  result.message = message;
+  const current = [...document.querySelectorAll('form[data-beneficiary]')].find(
+    element => element.dataset.family === familyId && element.dataset.beneficiary === beneficiaryId,
+  );
+  if (current) {
+    current.querySelector('button[type="submit"]').disabled = false;
+    current.querySelector('[role="status"]').textContent = message;
+  }
+}

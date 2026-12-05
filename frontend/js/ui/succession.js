@@ -11,6 +11,18 @@ return `<section class="pn ctl"><div class="rs">${lina(img)}<div><div class="jt"
 ${E.cont?`<p class="mot">Contestação aberta (${E.cont.k}): ${esc(E.cont.motivo)}</p><div class="acts" style="justify-content:flex-start"><button onclick="decidir(1)">Improcedente</button><button class="sec" onclick="decidir(0)">Procedente</button></div>`:`<input id="ctn" autocomplete="off" aria-label="Quem contesta" placeholder="Quem contesta" ${fin||E.dias>=j.prazo?'disabled':''}><input id="ctm" autocomplete="off" aria-label="Motivo da contestação" placeholder="Motivo" ${fin||E.dias>=j.prazo?'disabled':''}><button class="sec" ${fin||E.dias>=j.prazo?'disabled':''} onclick="contestar()">Abrir contestação</button>`}</div>
 ${j.analista?`<div><h4>Revisão de analista humano</h4><small>${E.anal?`${E.anal.ok?'aprovada':'reprovada'} por ${E.anal.k}`:'pendente (item 4 da Regra B)'}</small><div class="acts" style="justify-content:flex-start;margin-top:10px"><button ${lock?'disabled':''} onclick="analisar(1)">Aprovar</button><button class="sec" ${lock?'disabled':''} onclick="analisar(0)">Reprovar</button></div></div>`:`<div><h4>Revisão de analista</h4><small>Não exigida na ${j.nome}.</small></div>`}</div></section>`}
 
+function linaAssessment(f, x) {
+  if (MODE !== 'servidor') return '';
+  const result = linaExplanations.get(`${f.id}/${x.id}`);
+  const pending = !!result?.pending;
+  return `<form onsubmit="event.preventDefault(); explicarLina(this)" data-family="${esc(f.id)}" data-beneficiary="${esc(x.id)}">
+    <label>Código da demonstração<input name="demoCode" type="password" autocomplete="off" maxlength="256" required></label>
+    <button class="sec" type="submit" ${pending ? 'disabled' : ''}>Explicar com Lina</button>
+    <p class="m">Explicação consultiva de IA. O parecer acima orienta a decisão.</p>
+    <p class="m" role="status" aria-live="polite">${esc(result?.message || '')}</p>
+  </form>`;
+}
+
 /* Card de Parecer Justificado: autenticidade × validade da regra × autorização da operação */
 function parCard(f,x){const E=f.ev,p=parecer(f,x),ex=E.exit[x.id],rq=E.req[x.id],j=p.j,rc=j.docs.filter(d=>E.docs[x.id+'|'+d]).length,fin=['negado','concluido'].includes(E.st)&&!ex;
 const badge=ex?bd('Executado','ok'):p.apto&&rq?bd('Apto à execução','ok'):bd('Pendente','wa');
@@ -18,7 +30,7 @@ const out=ex?`<div class="res okr rs">${lina('comemorando')}<div><b class="ok">E
 :p.bloq.length?`<div class="res bq rs">${lina('alerta')}<div><b class="bad">Execução bloqueada. Itens que impedem:</b><ul>${p.bloq.map(t=>`<li>${esc(t)}`).join('')}</ul>${rq?`Solicitação do beneficiário: ${rq.t}.`:'Aguardando a escolha do beneficiário no Portal.'}${rq?`<div class="acts"><button disabled>Executar como operador</button></div>`:''}</div></div>`
 :`<div class="res ap"><b>Apto.</b> ${rq?`Solicitação do beneficiário: ${rq.t}. Um operador independente executa.`:'Aguardando a escolha do beneficiário no Portal.'}${rq?`<div class="acts"><button onclick="exec('${x.id}')">Executar como operador</button></div>`:''}</div>`;
 return `<article class="pn"><div class="ph">${av(x,f.jur)}<div><h3>${esc(x.nome)}</h3><p class="m">${x.part}% das cotas · ${j.nome}</p></div>${badge}${stTag(x)}</div>
-<div class="par-g"><div><h4>Parecer justificado</h4><ul class="axes">${p.just.map(t=>`<li>${t}</li>`).join('')}</ul><ol class="it">${p.itens.map(i=>`<li class="${i.ok?'ok':'no'}"><b>Item ${i.n}</b> ${i.t}<span>${esc(i.txt)}</span></li>`).join('')}</ol></div>
+<div class="par-g"><div><h4>Parecer justificado</h4><ul class="axes">${p.just.map(t=>`<li>${t}</li>`).join('')}</ul><ol class="it">${p.itens.map(i=>`<li class="${i.ok?'ok':'no'}"><b>Item ${i.n}</b> ${i.t}<span>${esc(i.txt)}</span></li>`).join('')}</ol>${linaAssessment(f,x)}</div>
 <div class="dk"><h4>Documentos exigidos<small>${rc}/${j.docs.length} recebidos</small></h4><div class="dl">${j.docs.map((d,i)=>`<label><input type="checkbox" ${E.docs[x.id+'|'+d]?'checked':''} ${ex||fin?'disabled':''} onchange="chk('${x.id}',${i},this.checked)">${d}</label>`).join('')}</div></div></div>
 ${vs(f,x,'pt',rq&&rq.t)}${out}</article>`}
 

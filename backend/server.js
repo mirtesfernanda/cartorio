@@ -1,6 +1,7 @@
 /* Servidor Node sem dependências: API + arquivos estáticos. Uma sessão isolada por visitante (cabeçalho x-sid).
    Cada pedido de mudança é aplicado de forma síncrona por Core.apply: pedidos simultâneos são serializados (uma decisão consistente, no máximo uma execução). */
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),Core=require("../core.js");
+const {explain}=require('./http/assessment.js');
 const FILE=path.join(process.env.DATA_DIR||require("path").resolve(__dirname, ".."),'data.json'),SES=new Map(),hits=new Map();let secret=process.env.SECRET,dirty=false;
 try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));secret=secret||d.secret;for(const[k,v]of Object.entries(d.sessions||{}))if(v&&v.v===4)SES.set(k,v)}catch(e){}
 secret=secret||crypto.randomBytes(32).toString('hex');Core.setSalt(secret);
@@ -18,11 +19,13 @@ const TYPES=[...Object.keys(Core.PERM),'tamper','reset'],MIME={'.html':'text/htm
 const LINA=['ola','explicando','comparando','alerta','comemorando','rosto'];/* as 6 poses, incluindo o rosto do hero */
 for(const n of LINA)PAGES['/assets/lina/lina-'+n+'.png']='assets/lina/lina-'+n+'.png';
 const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),ip=String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||req.socket.remoteAddress,sid=req.headers['x-sid'];
- const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-sid,idempotency-key','x-content-type-options':'nosniff'});res.end(JSON.stringify(o))};
+ const send=(c,o)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-sid,idempotency-key,x-demo-code','x-content-type-options':'nosniff'});res.end(JSON.stringify(o))};
  if(req.method=='OPTIONS')return send(204,{});
  if(u.pathname.startsWith('/api/')){const h=hits.get(ip)||{n:0,t:Date.now()};if(Date.now()-h.t>6e4){h.n=0;h.t=Date.now()}if(++h.n>200)return send(429,{error:'Muitas requisições. Aguarde um minuto.'});hits.set(ip,h);
   if(u.pathname=='/api/health'&&!SID.test(sid||''))return send(200,{ok:true,sessoes:SES.size,regras:Core.rulesHash});
-  if(!SID.test(sid||''))return send(400,{error:'Sessão inválida (cabeçalho x-sid).'});const S=sess(sid);
+  if(!SID.test(sid||''))return send(400,{error:'Sessão inválida (cabeçalho x-sid).'});
+  if(u.pathname=='/api/assessment/explain'&&req.method=='POST')return explain(req,send,sid,SES);
+  const S=sess(sid);
   if(u.pathname=='/api/health')return send(200,{ok:true,sessoes:SES.size,regras:Core.rulesHash,cadeia:Core.verifyChain(S.log)});
   if(u.pathname=='/api/state'&&req.method=='GET')return send(200,{state:S});
   if(u.pathname=='/api/audit/verify')return send(200,Core.verifyChain(S.log));
