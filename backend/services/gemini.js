@@ -41,7 +41,7 @@ function explanationFrom(data, allowedItems) {
   }
 }
 
-async function explainAssessment(facts, { timeoutMs = 10_000 } = {}) {
+async function explainAssessment(facts, { timeoutMs = 45_000 } = {}) {
   const model = configuredModel();
   if (!model) throw new GeminiError(503, 'provider_unconfigured');
 
