@@ -16,6 +16,7 @@ test('Vercel routes persist isolated sessions and serialize concurrent writes', 
     async get(path, options) {
       assert.equal(options.access, 'private');
       assert.equal(options.useCache, false);
+      assert.equal(options.headers['accept-encoding'], 'identity');
       const record = data.get(path);
       return record && { stream: new Response(record.body).body, blob: { etag: record.etag } };
     },
