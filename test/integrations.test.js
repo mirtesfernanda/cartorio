@@ -7,7 +7,7 @@ const { join } = require('node:path');
 const directory = mkdtempSync(join(tmpdir(), 'cartorio-gemini-'));
 process.env.DATA_DIR = directory;
 process.env.GEMINI_API_KEY = 'provider-test-key';
-process.env.GEMINI_MODEL = 'test-model';
+process.env.GEMINI_MODEL = 'gemini-3.8-flash';
 process.env.DEMO_INTEGRATION_CODE = 'presenter-test-code';
 const { app } = require('../backend/server.js');
 const { explainAssessment } = require('../backend/services/gemini.js');
@@ -32,7 +32,7 @@ test.after(async () => {
 
 function provider(t, responder) {
   t.mock.method(global, 'fetch', (url, options) => {
-    assert.match(url, /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/test-model:generateContent$/);
+    assert.match(url, /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.8-flash:generateContent$/);
     return responder(options);
   });
 }
@@ -84,7 +84,7 @@ test('explains the server assessment without sharing personal data or changing t
   });
   assert.deepEqual(await call(assessmentPath, sid, selection), {
     status: 200,
-    body: { provider: 'gemini', model: 'test-model', ...output },
+    body: { provider: 'gemini', model: 'gemini-3.8-flash', ...output },
   });
   assert.equal(calls, 1);
   assert.deepEqual(await call('/api/state', sid), before);

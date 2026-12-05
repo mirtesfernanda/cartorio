@@ -15,7 +15,7 @@ class GeminiError extends Error {
 
 function configuredModel() {
   const model = process.env.GEMINI_MODEL?.trim();
-  return process.env.GEMINI_API_KEY?.trim() && /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(model || '')
+  return process.env.GEMINI_API_KEY?.trim() && /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(model || '')
     ? model : null;
 }
 
