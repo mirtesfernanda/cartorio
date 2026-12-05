@@ -197,3 +197,9 @@ O contrato registra somente o hash SHA-256 de uma execução e o número do bloc
 4. Conclua uma execução em modo servidor. Em **Auditoria**, informe o código, clique em **Registrar na blockchain** e aguarde o link para a transação confirmada. Se a confirmação demorar, aguarde antes de tentar novamente. Uma nova consulta reaproveita o registro quando ele já aparece no contrato.
 
 Para verificar tudo localmente, execute `forge test`, inicie `anvil --host 127.0.0.1 --port 18545 --chain-id 11155111` em outro terminal e rode `RUN_ANVIL_TEST=1 node --test test/anchors.test.js`. O teste usa somente a rede local e a conta pública de desenvolvimento padrão do Anvil.
+
+### Produção na Vercel
+
+A Vercel entrega o HTML, o núcleo e as imagens como arquivos estáticos. As rotas `/api/*` usam o mesmo servidor de regras por meio de uma função Node. Conecte um armazenamento **Vercel Blob privado** ao projeto para compartilhar as sessões entre instâncias. Configure `SECRET` com um valor estável e use `BLOB_READ_WRITE_TOKEN` ou a integração OIDC do Blob com `BLOB_STORE_ID`. O armazenamento local e o fluxo do Render seguem usando o servidor Node.
+
+Defina `GEMINI_API_KEY`, `GEMINI_MODEL` e `DEMO_INTEGRATION_CODE` no ambiente de produção do projeto. Sem a configuração da Sepolia, o parecer, o verificador da trilha e os recibos continuam disponíveis.

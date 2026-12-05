@@ -4,3 +4,6 @@ contracts/out/
 contracts/cache/
 .env
 .env.*
+
+.vercel-public/
+.vercel/
