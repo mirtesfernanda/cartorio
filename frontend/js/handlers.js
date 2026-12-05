@@ -63,3 +63,54 @@ async function explicarLina(form) {
     current.querySelector('[role="status"]').textContent = message;
   }
 }
+
+async function registrarNaBlockchain(form) {
+  if (MODE !== 'servidor') return;
+  const { anchorDigest, family: familyId, beneficiary: beneficiaryId } = form.dataset;
+  const existing = auditAnchors.get(anchorDigest);
+  if (existing?.pending || existing?.txHash) return;
+  const input = form.elements.demoCode;
+  const credential = input.value.trim();
+  input.value = '';
+  if (!credential || navigator.onLine === false) {
+    form.querySelector('[role="status"]').textContent = credential
+      ? 'Sem conexão. A verificação local continua disponível.'
+      : 'Informe o código da demonstração.';
+    return;
+  }
+
+  const result = { pending: true, message: 'Aguardando confirmação na Sepolia…' };
+  auditAnchors.set(anchorDigest, result);
+  form.querySelector('button').disabled = true;
+  form.querySelector('[role="status"]').textContent = result.message;
+  try {
+    const { ok, d } = await api('/api/audit/anchors', {
+      method: 'POST',
+      headers: { 'x-demo-code': credential },
+      body: JSON.stringify({ familyId, beneficiaryId }),
+    });
+    if (ok && d.status === 'confirmed' && d.digest === `0x${anchorDigest}` && /^0x[0-9a-f]{64}$/i.test(d.txHash)) {
+      result.txHash = d.txHash;
+    } else {
+      const messages = {
+        access_denied: 'Código da demonstração inválido.',
+        anchor_busy: 'Outra transação está em andamento. Aguarde alguns instantes.',
+        anchor_rate_limited: 'Limite de registros atingido. Tente novamente em instantes.',
+        anchor_unconfirmed: 'A transação ainda não foi confirmada. Aguarde antes de tentar novamente.',
+        execution_not_anchorable: 'A execução não pôde ser validada no livro.',
+      };
+      result.message = messages[d.error] || 'Não foi possível confirmar o registro na blockchain.';
+    }
+  } catch {
+    result.message = 'Não foi possível conectar ao servidor.';
+  } finally {
+    result.pending = false;
+    const current = [...document.querySelectorAll('form[data-anchor-digest]')].find(
+      element => element.dataset.anchorDigest === anchorDigest,
+    );
+    if (current) {
+      current.querySelector('button').disabled = !!result.txHash;
+      current.querySelector('[role="status"]').innerHTML = anchorMessage(result);
+    }
+  }
+}

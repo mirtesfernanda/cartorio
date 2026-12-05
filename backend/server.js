@@ -1,7 +1,8 @@
-/* Servidor Node sem dependências: API + arquivos estáticos. Uma sessão isolada por visitante (cabeçalho x-sid).
+/* Servidor Node: API + arquivos estáticos. Uma sessão isolada por visitante (cabeçalho x-sid).
    Cada pedido de mudança é aplicado de forma síncrona por Core.apply: pedidos simultâneos são serializados (uma decisão consistente, no máximo uma execução). */
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),Core=require("../core.js");
 const {explain}=require('./http/assessment.js');
+const anchors=require('./services/anchors.js');
 const FILE=path.join(process.env.DATA_DIR||require("path").resolve(__dirname, ".."),'data.json'),SES=new Map(),hits=new Map();let secret=process.env.SECRET,dirty=false;
 try{const d=JSON.parse(fs.readFileSync(FILE,'utf8'));secret=secret||d.secret;for(const[k,v]of Object.entries(d.sessions||{}))if(v&&v.v===4)SES.set(k,v)}catch(e){}
 secret=secret||crypto.randomBytes(32).toString('hex');Core.setSalt(secret);
@@ -25,6 +26,15 @@ const app=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x')
   if(u.pathname=='/api/health'&&!SID.test(sid||''))return send(200,{ok:true,sessoes:SES.size,regras:Core.rulesHash});
   if(!SID.test(sid||''))return send(400,{error:'Sessão inválida (cabeçalho x-sid).'});
   if(u.pathname=='/api/assessment/explain'&&req.method=='POST')return explain(req,send,sid,SES);
+  if(u.pathname=='/api/audit/anchors'&&req.method=='POST'){
+   const code=process.env.DEMO_INTEGRATION_CODE?.trim(),provided=req.headers['x-demo-code'];
+   if(!code)return send(503,{error:'blockchain_unavailable'});
+   if(typeof provided!=='string'||provided.length>256||!crypto.timingSafeEqual(Buffer.from(sign(provided)),Buffer.from(sign(code))))return send(403,{error:'access_denied'});
+   const input=await body(req),id=/^[A-Za-z0-9-]{1,64}$/;
+   if(!input||Object.keys(input).length!==2||typeof input.familyId!=='string'||!id.test(input.familyId)||typeof input.beneficiaryId!=='string'||!id.test(input.beneficiaryId))return send(400,{error:'invalid_input'});
+   try{return send(200,await anchors.anchorExecution(SES.get(sid),input.familyId,input.beneficiaryId))}
+   catch(error){if(error instanceof anchors.AnchorError)return send(error.status,{error:error.message});return send(502,{error:'blockchain_unavailable'})}
+  }
   const S=sess(sid);
   if(u.pathname=='/api/health')return send(200,{ok:true,sessoes:SES.size,regras:Core.rulesHash,cadeia:Core.verifyChain(S.log)});
   if(u.pathname=='/api/state'&&req.method=='GET')return send(200,{state:S});

@@ -3,6 +3,6 @@ services:
     name: cartorio-digital-d6
     runtime: node
     plan: free
-    buildCommand: "true"
+    buildCommand: npm ci && node scripts/assemble.cjs --check
     startCommand: node backend/server.js
     healthCheckPath: /api/health

@@ -2,7 +2,7 @@
 
 **Demo (sem login):** https://mirtesfernanda.github.io/cartorio/
 
-Aplicação web com frontend em HTML + JavaScript puro e backend em Node.js (sem dependências, sem login, sem instalação para quem testa) que organiza **beneficiários, evidências e decisões de sucessão** em um fluxo auditável, com regras didáticas e revisão humana. A mascote **Lina** (kit Hacklab Glina 2026) guia as telas.
+Aplicação web com frontend em HTML + JavaScript puro e backend em Node.js (sem login e sem instalação para quem testa) que organiza **beneficiários, evidências e decisões de sucessão** em um fluxo auditável, com regras didáticas e revisão humana. A mascote **Lina** (kit Hacklab Glina 2026) guia as telas.
 
 > Duas **jurisdições fictícias (A e B)** são hipóteses do laboratório. Nenhuma regra representa a lei de um país real, e nada aqui é aconselhamento jurídico.
 
@@ -25,7 +25,7 @@ flowchart LR
   subgraph Navegador
     UI["index.html<br/>(UI + Lina)"] --> CJ["core.js<br/>(motor de regras)"]
   end
-  subgraph Servidor["server.js (Node, sem dependências)"]
+  subgraph Servidor["server.js (Node)"]
     API["API REST<br/>/api/action · /api/state"] --> CS["core.js<br/>(mesmo módulo)"]
     CS --> LOG["Trilha SHA-256<br/>(sem dados pessoais)"]
     API --> REC["Recibo HMAC-SHA256"]
@@ -119,14 +119,16 @@ stateDiagram-v2
 | `GET /api/state` | Estado da sessão |
 | `POST /api/action` | Aceita o cabeçalho opcional `Idempotency-Key`: repetir o pedido devolve a resposta original (`replay:true`) sem reaplicar; a mesma chave com outro corpo é recusada. Ações: `saveB`, `revogar`, `verif`, `rev`, `ciente`, `comunicar`, `chk`, `confirmar`, `avancar`, `contestar`, `analisar`, `decidir`, `solicitar`, `executar`, `tamper`, `reset` |
 | `GET /api/audit/verify` | Verifica a cadeia SHA-256 no servidor |
+| `POST /api/audit/anchors` | Registra o hash de uma execução na Sepolia. Recebe `familyId` e `beneficiaryId` e exige `x-demo-code`. |
 | `GET /api/receipt/:familia/:beneficiario` | Recibo assinado (centavos) |
 | `POST /api/receipt/verify` | Confere assinatura e presença na trilha |
 | `GET /assets/lina/lina-*.png` | Seis poses da Lina, inclusive `lina-rosto.png` (lista fechada, `image/png`) |
 
 ## Como rodar e testar
 ```
-npm start         # ou: node backend/server.js  →  http://localhost:3000 (Node 18+; sem npm install)
-node --test       # core.test.js e server.test.js
+npm ci            # Node 18+
+npm start         # http://localhost:3000
+npm test          # suíte Node
 ```
 Os testes cobrem: matriz completa papel × ação (acesso permitido e negado), `Idempotency-Key`, pseudônimo com segredo, SHA-256, ID fictício, fórmula de penalidade, soma ≠ 100%, duplicados, mudança após o início da análise, revogação versionada e idempotente, papéis, cenários A e B (inclusive bloqueio pelo item 4), mesma pessoa não conta duas vezes, contestação e decisão, concorrência (uma execução), trilha sem dados pessoais e adulteração, rotas HTTP, recibo e arquivos estáticos.
 
@@ -160,13 +162,13 @@ Os testes cobrem: matriz completa papel × ação (acesso permitido e negado), `
 - [OWASP · Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html): o que registrar e o que excluir; a trilha usa pseudônimos e nunca grava senhas, tokens ou documentos.
 - [W3C · Verifiable Credentials Data Model](https://www.w3.org/TR/vc-data-model/): inspirou os papéis emissor, titular e verificador; uma credencial verificável não decide a validade jurídica da sucessão (não implementado).
 
-**Licenças.** Código do projeto: MIT. Fonte Sora: SIL OFL 1.1 (Google Fonts). Lina e kit Hacklab Glina: usados conforme o `LEIA-ME` do kit (poses redimensionadas e otimizadas, proporções e cores mantidas). Sem dependências externas de código.
+**Licenças.** Código do projeto: MIT. Fonte Sora: SIL OFL 1.1 (Google Fonts). Lina e kit Hacklab Glina: usados conforme o `LEIA-ME` do kit (poses redimensionadas e otimizadas, proporções e cores mantidas).
 
 ## Design e responsividade
 Hero escuro, selos, contadores, livro de registros, cards claro/escuro e FAQ. Breakpoints em 980, 720 e 480 px; navegação inferior no celular; foco visível, `aria-current`, regiões `role=status`/`alert`, alvos de toque de 44 px, `prefers-reduced-motion` e tema escuro automático. Imagens da Lina com texto alternativo e dimensões declaradas.
 
 ## Dados fictícios
-Fundo, famílias, beneficiários, IDs, e-mails, jurisdições, regras e penalidades são fictícios e simplificados. O endereço de carteira exibido na aba Auditoria é só um identificador informativo do operador: a aplicação não conecta carteiras nem envia transações.
+Fundo, famílias, beneficiários, IDs, e-mails, jurisdições, regras e penalidades são fictícios e simplificados. O identificador do operador na aba Auditoria é informativo. Quando a Sepolia está configurada, o servidor usa a conta autorizada do contrato para registrar hashes.
 
 ## Declaração de uso de IA
 O código, a estrutura e os textos deste projeto foram gerados com apoio do Claude (Anthropic) e revisados pela autora, que é responsável pelo conteúdo submetido. Ajuste este texto se a sua participação for diferente.
@@ -176,3 +178,22 @@ O código, a estrutura e os textos deste projeto foram gerados com apoio do Clau
 No modo servidor, abra o parecer de um evento sucessório e use **Explicar com Lina**. A explicação é consultiva e usa apenas os estados e itens do parecer. O fluxo sucessório continua disponível quando a IA está indisponível.
 
 Configure `GEMINI_API_KEY`, `GEMINI_MODEL` (um identificador de modelo disponível para a chave) e `DEMO_INTEGRATION_CODE` nas variáveis do processo Node ou no painel do serviço hospedado. O apresentador informa o código no formulário. As credenciais do Gemini ficam no servidor. O modo estático mantém o parecer determinístico.
+
+### Registrar uma execução na Sepolia
+
+O contrato registra somente o hash SHA-256 de uma execução e o número do bloco. O livro local e o recibo assinado continuam verificáveis pelo fluxo existente.
+
+1. Use uma conta de teste autorizada e com ETH da Sepolia. Importe a conta de implantação no keystore local com `cast wallet import sepolia-deployer --interactive`. A conta autorizada a registrar hashes pode ser a mesma ou outra conta de teste financiada.
+2. Com o RPC da Sepolia configurado em `SEPOLIA_RPC_URL` e o endereço **público** da conta autorizada em `WRITER_ADDRESS`, execute:
+
+   ```sh
+   test "$(cast chain-id --rpc-url "$SEPOLIA_RPC_URL")" = 11155111 &&
+     forge create contracts/src/AuditRegistry.sol:AuditRegistry \
+       --rpc-url "$SEPOLIA_RPC_URL" --account sepolia-deployer --broadcast \
+       --constructor-args "$WRITER_ADDRESS"
+   ```
+
+3. Configure no servidor `SEPOLIA_RPC_URL`, `AUDIT_REGISTRY_ADDRESS` com o endereço implantado, `ANCHOR_PRIVATE_KEY` com a chave da conta autorizada e `DEMO_INTEGRATION_CODE` com o código do apresentador. Instale com `npm ci` e inicie com `npm start`. No Render, cadastre os valores no painel **Environment**.
+4. Conclua uma execução em modo servidor. Em **Auditoria**, informe o código, clique em **Registrar na blockchain** e aguarde o link para a transação confirmada. Se a confirmação demorar, aguarde antes de tentar novamente. Uma nova consulta reaproveita o registro quando ele já aparece no contrato.
+
+Para verificar tudo localmente, execute `forge test`, inicie `anvil --host 127.0.0.1 --port 18545 --chain-id 11155111` em outro terminal e rode `RUN_ANVIL_TEST=1 node --test test/anchors.test.js`. O teste usa somente a rede local e a conta pública de desenvolvimento padrão do Anvil.
