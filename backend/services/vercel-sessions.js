@@ -5,6 +5,8 @@ function createSessionStore(blob) {
     const result = await blob.get(pathname, {
       access: 'private',
       useCache: false,
+      // Compressed responses carry a representation ETag rather than the write precondition.
+      headers: { 'accept-encoding': 'identity' },
       abortSignal: AbortSignal.timeout(5_000),
     });
     if (!result) return null;
