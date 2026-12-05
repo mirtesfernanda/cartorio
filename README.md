@@ -1,4 +1,4 @@
-# Cartório Digital de Beneficiários (Hacklab Glina, desafio D-6)
+# CartaFidelis · Cartório Digital de Beneficiários (Hacklab Glina, desafio D-6)
 
 **Demo (sem login):** https://mirtesfernanda.github.io/cartorio/
 
